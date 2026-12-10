@@ -1,0 +1,19 @@
+/*! Playground theme: Archivo + biru elektrik. © 2026 Triawan Bigwanto (Awan). */
+:root{
+  --f-display:"Archivo",system-ui,sans-serif;
+  --f-serif:"Archivo",system-ui,sans-serif;
+  --f-mono:"Archivo",system-ui,sans-serif;
+  --accent:#4D7CFF; --accent-2:#9DB4FF;
+  --y:#4D7CFF; --o:#4D7CFF; --p:#ECEAE4;
+  --fg:#ECEAE4; --paper:#ECEAE4;
+}
+em,i{font-style:normal}
+h1,h2,h3,.chap-title{font-stretch:64%;font-weight:900;letter-spacing:-.04em;text-transform:uppercase}
+h3,.acard b{font-stretch:72%;font-weight:800;letter-spacing:-.02em}
+.mono{letter-spacing:.05em}
+.lede,.intro,.now p,.sub{font-stretch:100%;font-weight:500}
+.tape{color:#0B0A0F}
+.hero h1{font-size:clamp(96px,15vw,230px)!important;line-height:.82;letter-spacing:-.055em}
+.chap-title,.now h2{font-size:clamp(48px,7vw,110px)!important;line-height:.88}
+.contact h2{font-size:clamp(56px,9vw,140px)!important;line-height:.88}
+@media (max-width:820px){.hero h1{font-size:30vw!important}.chap-title,.now h2{font-size:15vw!important}.contact h2{font-size:17vw!important}}
