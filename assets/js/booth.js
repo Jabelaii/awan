@@ -80,6 +80,7 @@
       if (S.stream) S.stream.getTracks().forEach((t) => t.stop());
       S.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: S.facing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
       video.srcObject = S.stream; await video.play();
+      dispatchEvent(new CustomEvent('booth3d:live', { detail: true }));
       $('start').hidden = true;
       updateUI();
       navigator.mediaDevices.enumerateDevices().then((ds) => { $('bFlip').hidden = ds.filter((d) => d.kind === 'videoinput').length < 2; }).catch(() => {});
@@ -164,11 +165,11 @@
       $('pose').textContent = 'Pose ' + (i + 1) + ' dari ' + need();
       for (let k = 3; k >= 1; k--) {
         const c = $('count'); c.textContent = k; c.classList.remove('tick'); void c.offsetWidth; c.classList.add('tick');
-        beep(k === 1 ? 880 : 660, 0.12, 0.15);
+        beep(k === 1 ? 880 : 660, 0.12, 0.15); dispatchEvent(new CustomEvent('booth3d:count', { detail: k }));
         await wait(1000);
       }
       $('count').textContent = '';
-      S.shots.push(capture()); shutterSound();
+      S.shots.push(capture()); shutterSound(); dispatchEvent(new CustomEvent('booth3d:flash'));
       const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
       compose(); updateUI();
       await wait(900);
@@ -214,6 +215,11 @@
     try { await navigator.share({ files: [new File([S.blob], 'photobooth.jpg', { type: 'image/jpeg' })], title: 'Photobooth' }); } catch (e) { /* dibatalkan */ }
   });
   $('bSave').addEventListener('click', (e) => { if (!S.url) e.preventDefault(); });
+  addEventListener('booth3d:click', () => {
+    if (!S.stream) { shutterSound(); dispatchEvent(new CustomEvent('booth3d:flash')); startCam(); return; }
+    if (done()) { $('out').scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (!S.busy) { $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); shoot(); }
+  });
 
   sizeView(); compose(); updateUI(); loop();
   if (document.fonts && document.fonts.load) document.fonts.load('900 60px Archivo').then(compose).catch(() => {});

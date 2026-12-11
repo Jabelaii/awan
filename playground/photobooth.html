@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
-<link rel="stylesheet" href="/assets/css/booth.css?v=20261212b">
+<link rel="stylesheet" href="/assets/css/booth.css?v=20261212c">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -30,8 +30,14 @@
 
 <main class="wrap">
   <div class="intro">
-    <h1>Photo<span>booth</span></h1>
-    <p>Pilih layout, gaya, lalu tekan tombol foto. Kamera menghitung mundur 3 detik untuk tiap pose. Fotonya tidak dikirim ke mana-mana, semua diproses di browser kamu.</p>
+    <div class="intro-txt">
+      <h1>Photo<span>booth</span></h1>
+      <p>Pilih layout, gaya, lalu tekan tombol foto (atau klik booth-nya). Kamera menghitung mundur 3 detik untuk tiap pose. Fotonya tidak dikirim ke mana-mana, semua diproses di browser kamu.</p>
+    </div>
+    <div class="b3d">
+      <canvas id="b3d" role="img" aria-label="Model 3D photobooth kayu di atas tripod. Bisa diputar, dan diklik untuk mulai foto."></canvas>
+      <span class="b3d-hint">Geser buat muter · klik buat foto</span>
+    </div>
   </div>
 
   <div class="booth">
@@ -99,6 +105,7 @@
 </main>
 
 <footer class="foot"><span>© 2026 Triawan Bigwanto · Bandung</span><a href="/">Halaman utama →</a></footer>
-<script src="/assets/js/booth.js?v=20261212b"></script>
+<script src="/assets/js/booth.js?v=20261212c"></script>
+<script type="module" src="/assets/js/booth3d.js?v=20261212c"></script>
 </body>
 </html>
