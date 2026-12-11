@@ -1,0 +1,72 @@
+<!doctype html>
+<!--! © 2026 Triawan Bigwanto (Awan). All rights reserved. Kontak: triawanb28@gmail.com -->
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Photobooth · Triawan Bigwanto</title>
+<meta name="description" content="Photobooth 3D di browser: putar booth-nya, ambil foto, hias dengan frame, filter, coretan, dan tulisan, lalu unduh.">
+<meta name="author" content="Triawan Bigwanto">
+<meta name="theme-color" content="#0B0A0F">
+<link rel="canonical" href="https://triawanbigwanto.vercel.app/photobooth">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://triawanbigwanto.vercel.app/photobooth">
+<meta property="og:title" content="Playground · Triawan Bigwanto">
+<meta property="og:description" content="Proyek pribadi di luar jam kerja. Mini game, 3D World, dan photobooth di browser.">
+<meta property="og:image" content="https://triawanbigwanto.vercel.app/assets/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon-v2.svg"> <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32-v2.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon-v2.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<link rel="stylesheet" href="/assets/css/style.953e27e6.css">
+<link rel="stylesheet" href="/assets/css/playground.css">
+<link rel="stylesheet" href="/assets/css/pg.css">
+<script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body class="pg pg-photo">
+
+<div class="stubs" hidden aria-hidden="true">
+  <canvas id="scene" data-off="1" width="1" height="1"></canvas>
+  <div id="cursor"></div><div id="stars"></div>
+  <button type="button" id="lite"><span></span></button><button type="button" id="langBtn"></button>
+  <aside class="hud"><span id="hScene"></span><b id="hIdx"></b><b id="hCount"></b><b id="hMorph"></b><b id="hFps"></b></aside>
+  <span id="xrInfo"></span><button type="button" id="btnAR"></button><button type="button" id="btnVR"></button>
+  <span id="email">triawanb28@gmail.com</span><button type="button" id="copy"></button>
+  <ul class="rail"><li><a href="#hero"><span></span><i></i></a></li></ul>
+</div>
+
+<header class="pg-bar pg-bar-solo">
+  <a href="/playground">← Playground</a>
+  <span class="pg-tools"><button class="pg-pill" type="button" id="snd" aria-pressed="false"><i></i><span>Suara</span></button><span class="pg-acc">/photobooth</span></span>
+</header>
+<main id="game">
+<section class="pg-sec pg-booth-sec" style="padding-top:clamp(24px,4vw,56px)">
+  <div class="pg-booth-txt">
+    <p class="pg-lbl pg-acc">Three.js · kamera browser</p>
+    <h2>Photo<br>booth</h2>
+    <p>Putar booth-nya, ambil foto, lalu hias dengan frame, filter, coretan, atau tulisan. Hasilnya bisa langsung diunduh.</p>
+  </div>
+  <div class="booth pg-booth" id="booth">
+    <canvas id="boothCanvas" role="img" aria-label="Model 3D photobooth kayu di atas tripod. Bisa diputar dan dipakai buat foto."></canvas>
+    <div class="booth-ui">
+      <button class="copy" type="button" id="shootBtn">Ambil foto</button>
+      <div class="chips" id="countChips" role="group" aria-label="Jumlah foto"></div>
+      <button class="copy" type="button" id="saveShot" hidden>Edit &amp; download</button>
+      <span class="mono" id="boothMsg">Geser buat muter booth-nya. Klik buat foto.</span>
+    </div>
+  </div>
+
+</section>
+</main>
+
+<footer class="pg-foot pg-lbl"><p>© 2026 Triawan Bigwanto · Bandung</p><a href="/">Kembali ke halaman utama →</a></footer>
+
+<div class="flash" id="flash" aria-hidden="true"></div> <div class="editor" id="editor" role="dialog" aria-modal="true" aria-label="Edit foto photobooth" hidden> <div class="ed-wrap"> <div class="ed-prev"><canvas id="edCanvas" width="1080" height="1350" role="img" aria-label="Pratinjau foto dengan frame"></canvas></div> <div class="ed-side"> <div class="ed-head"><span class="mono" data-en="Edit photo">Edit foto</span><button class="copy" type="button" id="edClose" data-en="Close">Tutup</button></div> <div class="ed-group"><span class="mono" data-en="Size">Ukuran</span><div class="chips" id="edFormats"></div></div> <div class="ed-group"><span class="mono">Frame</span><div class="chips" id="edFrames"></div></div> <div class="ed-group"><span class="mono">Filter</span><div class="chips" id="edFilters"></div></div> <div class="ed-group"><span class="mono" data-en="Beautify">Percantik</span> <label class="ed-range"><span data-en="Smooth">Haluskan</span><input type="range" id="edSmooth" min="0" max="100" value="0"><b id="edSmoothV">0</b></label> <label class="ed-range"><span data-en="Brighten">Cerahkan</span><input type="range" id="edBright" min="-40" max="60" value="0"><b id="edBrightV">0</b></label> </div> <div class="ed-group"><span class="mono" data-en="Doodle">Coret-coret</span> <div class="chips"><button class="chip" type="button" id="edDraw" aria-pressed="false">Coret: off</button><button class="chip" type="button" id="edUndo" data-en="Undo">Undo</button><button class="chip" type="button" id="edWipe" data-en="Clear all">Hapus semua</button></div> <div class="chips" id="edBrushes"></div> <div class="swatches" id="edColors" role="group" aria-label="Warna" data-en-label="Colour"></div> <label class="ed-range"><span data-en="Size">Tebal</span><input type="range" id="edSize" min="4" max="48" value="12"><b id="edSizeV">12</b></label> </div> <label class="ed-group" for="edCaption"><span class="mono" data-en="Caption">Tulisan</span><input id="edCaption" maxlength="28" value="LOOKS photobooth" autocomplete="off"></label> <div class="ed-actions"><button class="copy" type="button" id="edDownload">Download</button><button class="snd" type="button" id="edShare" hidden><span data-en="Share">Bagikan</span></button></div> <p class="mono ed-note" id="edNote"></p> </div> </div> </div> 
+
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="/assets/js/app.pg2.js"></script>
+</body>
+</html>

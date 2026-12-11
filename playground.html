@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Playground · Triawan Bigwanto</title>
-<meta name="description" content="Playground Awan: proyek pribadi di luar jam kerja. Mini game, 3D World, dan photobooth yang jalan langsung di browser.">
+<meta name="description" content="Playground Awan: proyek pribadi di luar jam kerja. Mini game, game Roblox, 3D World, Marimba Pond, dan photobooth.">
 <meta name="author" content="Triawan Bigwanto">
 <meta name="theme-color" content="#0B0A0F">
 <link rel="canonical" href="https://triawanbigwanto.vercel.app/playground">
@@ -68,66 +68,112 @@
   </div>
 </div>
 
-<main>
-<section class="pg-sec" id="game">
-  <div class="pg-head"><h2>Mini game <span class="pg-acc">(03)</span></h2><p class="pg-lbl">Klik salah satu untuk main</p></div>
-  <p class="no3d-note pg-note">Game dan photobooth di sini butuh WebGL, dan browser ini belum mendukung. Coba buka dari Chrome atau Safari versi terbaru.</p>
-  <div class="arcade pg-rows" id="arcade">
-    <button class="acard pg-row" type="button" data-g="stack">
-      <span class="pg-row-txt"><span class="pg-num" aria-hidden="true">01</span><span class="mono">Three.js · Game</span><b>Numpuk Tiket</b><span class="adesc">Tiket datang terus. Tumpuk serapi mungkin sebelum ambruk.</span><span class="pg-row-foot"><span class="pg-play">Main ↗</span><span class="mono abest">Rekor: 0</span></span></span>
-      <canvas class="aprev" aria-label="Preview 3D tumpukan tiket"></canvas>
-    </button>
-    <button class="acard pg-row" type="button" data-g="bug">
-      <span class="pg-row-txt"><span class="pg-num" aria-hidden="true">02</span><span class="mono">Canvas 2D · Game</span><b>Tangkap Bug</b><span class="adesc">Tangkap bug sebelum lolos ke production. Yang hijau itu fitur, jangan ditangkap.</span><span class="pg-row-foot"><span class="pg-play">Main ↗</span><span class="mono abest">Rekor: 0</span></span></span>
-      <canvas class="aprev" aria-label="Preview 3D bug merayap di atas kode"></canvas>
-    </button>
-    <button class="acard pg-row" type="button" data-g="fish">
-      <span class="pg-row-txt"><span class="pg-num" aria-hidden="true">03</span><span class="mono">Canvas 2D · Game</span><b>Mancing</b><span class="adesc">Lima kali lempar. Bisa dapat arwana, bisa juga dapat sandal.</span><span class="pg-row-foot"><span class="pg-play">Main ↗</span><span class="mono abest">Rekor: 0</span></span></span>
-      <canvas class="aprev" aria-label="Preview 3D ikan loncat di dekat pelampung"></canvas>
-    </button>
+
+<main id="game">
+<div class="arcade pg-arcade" id="arcade">
+
+<section class="pg-sec pg-o3" id="semua">
+  <div class="pg-head"><h2>Semua eksperimen <span class="pg-acc">(09)</span></h2><p class="pg-lbl">Game kecil bisa langsung dimainkan di sini</p></div>
+  <div class="pg-filters" role="group" aria-label="Filter eksperimen">
+    <button type="button" data-f="all" aria-pressed="true">Semua · 9</button>
+    <button type="button" data-f="game" aria-pressed="false">Game · 3</button>
+    <button type="button" data-f="roblox" aria-pressed="false">Roblox · 3</button>
+    <button type="button" data-f="3d" aria-pressed="false">3D · 2</button>
+    <button type="button" data-f="audio" aria-pressed="false">Audio · 1</button>
+    <button type="button" data-f="kamera" aria-pressed="false">Kamera · 2</button>
   </div>
-  <div class="gview" id="gview" hidden>
+  <div class="pg-grid">
+    <button class="acard pg-card" type="button" data-g="stack" data-tags="game">
+      <span class="pg-card-im"><canvas class="aprev" aria-label="Preview 3D Numpuk Tiket"></canvas></span>
+      <span class="pg-card-tx"><span class="pg-tags"><i>Game</i><i>Three.js</i></span><b>Numpuk Tiket</b><span class="adesc">Tiket datang terus. Tumpuk serapi mungkin sebelum ambruk.</span><span class="pg-card-ft"><span class="pg-play">Main di sini ↗</span><span class="mono abest">Rekor: 0</span></span></span>
+    </button>
+    <button class="acard pg-card" type="button" data-g="bug" data-tags="game">
+      <span class="pg-card-im"><canvas class="aprev" aria-label="Preview 3D Tangkap Bug"></canvas></span>
+      <span class="pg-card-tx"><span class="pg-tags"><i>Game</i><i>Canvas 2D</i></span><b>Tangkap Bug</b><span class="adesc">Tangkap bug sebelum lolos ke production. Yang hijau itu fitur, jangan ditangkap.</span><span class="pg-card-ft"><span class="pg-play">Main di sini ↗</span><span class="mono abest">Rekor: 0</span></span></span>
+    </button>
+    <button class="acard pg-card" type="button" data-g="fish" data-tags="game">
+      <span class="pg-card-im"><canvas class="aprev" aria-label="Preview 3D Mancing"></canvas></span>
+      <span class="pg-card-tx"><span class="pg-tags"><i>Game</i><i>Canvas 2D</i></span><b>Mancing</b><span class="adesc">Lima kali lempar. Bisa dapat arwana, bisa juga dapat sandal.</span><span class="pg-card-ft"><span class="pg-play">Main di sini ↗</span><span class="mono abest">Rekor: 0</span></span></span>
+    </button>
+    <a class="pg-card" href="/marimba" data-tags="audio kamera">
+      <span class="pg-card-im"><img src="/assets/media/pg/marimba.jpg" alt="" loading="lazy"><span class="pg-badge">Baru</span></span>
+      <span class="pg-card-tx"><span class="pg-tags"><i>Audio</i><i>Kamera</i></span><b>Marimba Pond</b><span class="adesc">Kolam malam yang berbunyi marimba. Bisa dimainkan pakai gesture tangan.</span><span class="pg-card-ft"><span class="pg-play">Buka ↗</span></span></span>
+    </a>
+    <a class="pg-card" href="/photobooth" data-tags="3d kamera">
+      <span class="pg-card-im"><img src="/assets/media/pg/booth.jpg" alt="" loading="lazy"></span>
+      <span class="pg-card-tx"><span class="pg-tags"><i>3D</i><i>Kamera</i></span><b>Photobooth</b><span class="adesc">Putar booth-nya, ambil foto, hias, lalu unduh.</span><span class="pg-card-ft"><span class="pg-play">Buka ↗</span></span></span>
+    </a>
+    <a class="pg-card" href="/dunia" data-tags="3d">
+      <span class="pg-card-im"><img src="/assets/media/pg/world.jpg" alt="" loading="lazy"></span>
+      <span class="pg-card-tx"><span class="pg-tags"><i>3D</i></span><b>3D World</b><span class="adesc">Pulau 3D kecil untuk jalan-jalan.</span><span class="pg-card-ft"><span class="pg-play">Buka ↗</span></span></span>
+    </a>
+    <a class="pg-card" href="https://www.roblox.com/games/114305703286002/Mount-Argasari" target="_blank" rel="noopener" data-tags="roblox">
+      <span class="pg-card-im"><img src="/assets/media/roblox/argasari.jpg" alt="" loading="lazy"></span>
+      <span class="pg-card-tx"><span class="pg-tags"><i>Roblox</i></span><b>Mount Argasari</b><span class="adesc">Naik gunung fiktif setinggi 3.676 mdpl bareng teman: basecamp, lima pos, cuaca dan siang-malam, kemah, sampai summit attack mengejar sunrise.</span><span class="pg-card-ft"><span class="pg-play">Buka di Roblox ↗</span></span></span>
+    </a>
+    <a class="pg-card" href="https://www.roblox.com/games/109429688409221/The-Night-Clerk" target="_blank" rel="noopener" data-tags="roblox">
+      <span class="pg-card-im"><img src="/assets/media/roblox/night-clerk.jpg" alt="" loading="lazy"></span>
+      <span class="pg-card-tx"><span class="pg-tags"><i>Roblox</i></span><b>The Night Clerk</b><span class="adesc">Jaga shift malam dari jam 10 sampai 5 pagi di lima tempat, dari minimarket sampai kantor pusat. Tiap malam punya monster, aturan, dan ending rahasia sendiri.</span><span class="pg-card-ft"><span class="pg-play">Buka di Roblox ↗</span></span></span>
+    </a>
+    <a class="pg-card" href="https://www.roblox.com/games/137645841890807/Juragan-Sawit" target="_blank" rel="noopener" data-tags="roblox">
+      <span class="pg-card-im"><img src="/assets/media/roblox/juragan-sawit.jpg" alt="" loading="lazy"></span>
+      <span class="pg-card-tx"><span class="pg-tags"><i>Roblox</i></span><b>Juragan Sawit</b><span class="adesc">Simulasi kebun yang lucu: tanam, panen, setor ke pabrik, mancing, pelihara kucing, dan jaga hutan bareng warga Desa Sukamaju.</span><span class="pg-card-ft"><span class="pg-play">Buka di Roblox ↗</span></span></span>
+    </a>
+  </div>
+</section>
+
+<section class="pg-sec pg-o1">
+  <div class="pg-head"><h2>Unggulan</h2><p class="pg-lbl">Yang paling seru dicoba duluan</p></div>
+  <div class="pg-bento">
+    <a class="acard aworld pg-b pg-b-world" href="/dunia">
+      <canvas class="aprev" aria-label="Preview 3D World: avatar main skateboard di pulau kecil"></canvas>
+      <span class="pg-shade"></span><span class="pg-chip">Unggulan · halaman sendiri</span>
+      <span class="pg-cap"><span><span class="pg-lbl pg-acc">Three.js · dunia 3D</span><b class="pg-world-t">3D <span class="pg-acc">World</span></b><span class="pg-cap-d">Pulau 3D kecil: skate, basket, futsal, golf mini, balapan motor, konser, sampai tempat ngopi.</span></span><span class="pg-cta">Masuk pulau ↗</span></span>
+    </a>
+    <a class="pg-b pg-b-mar" href="/marimba">
+      <img src="/assets/media/pg/marimba.jpg" alt="">
+      <span class="pg-shade"></span><span class="pg-chip">Baru · gesture tangan</span>
+      <span class="pg-cap"><span><b>Marimba Pond</b><span class="pg-cap-d">Kolam malam yang berbunyi marimba. Ketuk, upload video, atau mainkan dengan tangan.</span></span><span class="pg-go">↗</span></span>
+    </a>
+    <a class="pg-b pg-b-booth" href="/photobooth">
+      <img src="/assets/media/pg/booth.jpg" alt="">
+      <span class="pg-shade"></span><span class="pg-chip">Kamera</span>
+      <span class="pg-cap"><span><b>Photobooth</b></span><span class="pg-go">↗</span></span>
+    </a>
+    <a class="pg-b pg-b-rb" href="#roblox">
+      <img src="/assets/media/roblox/night-clerk.jpg" alt="">
+      <span class="pg-shade"></span><span class="pg-chip">Bytehatch Studio</span>
+      <span class="pg-cap"><span><b>Game Roblox</b><span class="pg-cap-d">3 game buatan saya</span></span><span class="pg-go">↓</span></span>
+    </a>
+  </div>
+</section>
+
+<section class="pg-sec pg-o2" id="roblox">
+  <div class="pg-head"><h2>Game Roblox <span class="pg-acc">(03)</span></h2><p class="pg-lbl">Dibuat di Roblox Studio pakai Luau, rilis lewat Bytehatch Studio</p></div>
+  <div class="pg-rbs">
+    <a class="pg-rb" href="https://www.roblox.com/games/114305703286002/Mount-Argasari" target="_blank" rel="noopener">
+      <span class="pg-rb-im"><img src="/assets/media/roblox/argasari.jpg" alt="Thumbnail game Mount Argasari" loading="lazy"></span>
+      <span class="pg-rb-tx"><span class="pg-lbl pg-acc">Beta</span><b>Mount Argasari</b><span>Naik gunung fiktif setinggi 3.676 mdpl bareng teman: basecamp, lima pos, cuaca dan siang-malam, kemah, sampai summit attack mengejar sunrise.</span><span class="pg-play">Main di Roblox ↗</span></span>
+    </a>
+    <a class="pg-rb" href="https://www.roblox.com/games/109429688409221/The-Night-Clerk" target="_blank" rel="noopener">
+      <span class="pg-rb-im"><img src="/assets/media/roblox/night-clerk.jpg" alt="Thumbnail game The Night Clerk" loading="lazy"></span>
+      <span class="pg-rb-tx"><span class="pg-lbl pg-acc">Horor co-op</span><b>The Night Clerk</b><span>Jaga shift malam dari jam 10 sampai 5 pagi di lima tempat, dari minimarket sampai kantor pusat. Tiap malam punya monster, aturan, dan ending rahasia sendiri.</span><span class="pg-play">Main di Roblox ↗</span></span>
+    </a>
+    <a class="pg-rb" href="https://www.roblox.com/games/137645841890807/Juragan-Sawit" target="_blank" rel="noopener">
+      <span class="pg-rb-im"><img src="/assets/media/roblox/juragan-sawit.jpg" alt="Thumbnail game Juragan Sawit" loading="lazy"></span>
+      <span class="pg-rb-tx"><span class="pg-lbl pg-acc">Beta · simulasi</span><b>Juragan Sawit</b><span>Simulasi kebun yang lucu: tanam, panen, setor ke pabrik, mancing, pelihara kucing, dan jaga hutan bareng warga Desa Sukamaju.</span><span class="pg-play">Main di Roblox ↗</span></span>
+    </a>
+  </div>
+</section>
+
+</div>
+<section class="pg-sec">
+<div class="gview" id="gview" hidden>
     <canvas id="gameCanvas" role="img" aria-label="Game Numpuk Tiket"></canvas>
     <canvas id="game2d" role="img" aria-label="Mini game 2D" hidden></canvas>
     <div class="ghead"><button class="copy" type="button" id="gBack">← Menu</button><span class="mono" id="gTitle"></span></div>
     <div class="game-score" id="gScore" aria-live="polite">0</div>
     <div class="booth-ui"><span class="mono" id="gMsg"></span><span class="mono" id="gBest">Rekor: 0</span></div>
-  </div>
-</section>
-
-<section class="pg-sec">
-  <a class="acard aworld pg-world" href="/dunia">
-    <canvas class="aprev" aria-label="Preview 3D World: avatar main skateboard di pulau kecil"></canvas>
-    <span class="pg-world-cap">
-      <span class="pg-lbl pg-acc">04 · Unggulan · Halaman sendiri</span>
-      <b class="pg-world-t">3D <span class="pg-acc">World</span></b>
-      <span class="pg-cta">Masuk pulau ↗</span>
-    </span>
-  </a>
-  <p class="pg-world-desc">Pulau 3D kecil untuk jalan-jalan. Ada skate, basket, futsal, golf mini, balapan motor keliling pulau, konser, sampai tempat ngopi.</p>
-</section>
-
-<section class="pg-sec">
-  <a class="pg-back pg-exp" href="/marimba">
-    <span><span class="pg-lbl pg-acc">06 · Web Audio · gesture tangan</span><b>Marimba Pond</b><span class="pg-exp-d">Kolam malam yang berbunyi marimba. Ketuk, upload video, atau mainkan dengan gerakan tangan lewat webcam.</span></span>
-    <span class="pg-acc" aria-hidden="true">→</span>
-  </a>
-</section>
-
-<section class="pg-sec pg-booth-sec">
-  <div class="pg-booth-txt">
-    <p class="pg-lbl pg-acc">05 · Three.js · kamera browser</p>
-    <h2>Photo<br>booth</h2>
-    <p>Putar booth-nya, ambil foto, lalu hias dengan frame, filter, coretan, atau tulisan. Hasilnya bisa langsung diunduh.</p>
-  </div>
-  <div class="booth pg-booth" id="booth">
-    <canvas id="boothCanvas" role="img" aria-label="Model 3D photobooth kayu di atas tripod. Bisa diputar dan dipakai buat foto."></canvas>
-    <div class="booth-ui">
-      <button class="copy" type="button" id="shootBtn">Ambil foto</button>
-      <div class="chips" id="countChips" role="group" aria-label="Jumlah foto"></div>
-      <button class="copy" type="button" id="saveShot" hidden>Edit &amp; download</button>
-      <span class="mono" id="boothMsg">Geser buat muter booth-nya. Klik buat foto.</span>
-    </div>
   </div>
 </section>
 </main>
@@ -138,8 +184,6 @@
 </a>
 
 <footer class="pg-foot pg-lbl"><p>© 2026 Triawan Bigwanto · Bandung</p><a href="/">Kembali ke halaman utama →</a></footer>
-
-<div class="flash" id="flash" aria-hidden="true"></div> <div class="editor" id="editor" role="dialog" aria-modal="true" aria-label="Edit foto photobooth" hidden> <div class="ed-wrap"> <div class="ed-prev"><canvas id="edCanvas" width="1080" height="1350" role="img" aria-label="Pratinjau foto dengan frame"></canvas></div> <div class="ed-side"> <div class="ed-head"><span class="mono" data-en="Edit photo">Edit foto</span><button class="copy" type="button" id="edClose" data-en="Close">Tutup</button></div> <div class="ed-group"><span class="mono" data-en="Size">Ukuran</span><div class="chips" id="edFormats"></div></div> <div class="ed-group"><span class="mono">Frame</span><div class="chips" id="edFrames"></div></div> <div class="ed-group"><span class="mono">Filter</span><div class="chips" id="edFilters"></div></div> <div class="ed-group"><span class="mono" data-en="Beautify">Percantik</span> <label class="ed-range"><span data-en="Smooth">Haluskan</span><input type="range" id="edSmooth" min="0" max="100" value="0"><b id="edSmoothV">0</b></label> <label class="ed-range"><span data-en="Brighten">Cerahkan</span><input type="range" id="edBright" min="-40" max="60" value="0"><b id="edBrightV">0</b></label> </div> <div class="ed-group"><span class="mono" data-en="Doodle">Coret-coret</span> <div class="chips"><button class="chip" type="button" id="edDraw" aria-pressed="false">Coret: off</button><button class="chip" type="button" id="edUndo" data-en="Undo">Undo</button><button class="chip" type="button" id="edWipe" data-en="Clear all">Hapus semua</button></div> <div class="chips" id="edBrushes"></div> <div class="swatches" id="edColors" role="group" aria-label="Warna" data-en-label="Colour"></div> <label class="ed-range"><span data-en="Size">Tebal</span><input type="range" id="edSize" min="4" max="48" value="12"><b id="edSizeV">12</b></label> </div> <label class="ed-group" for="edCaption"><span class="mono" data-en="Caption">Tulisan</span><input id="edCaption" maxlength="28" value="LOOKS photobooth" autocomplete="off"></label> <div class="ed-actions"><button class="copy" type="button" id="edDownload">Download</button><button class="snd" type="button" id="edShare" hidden><span data-en="Share">Bagikan</span></button></div> <p class="mono ed-note" id="edNote"></p> </div> </div> </div> 
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="/assets/js/app.pg2.js"></script>

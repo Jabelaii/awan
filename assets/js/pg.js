@@ -60,3 +60,29 @@
   }
   requestAnimationFrame(loop);
 })();
+
+/* Filter "Semua eksperimen" + gulir ke game saat dimainkan. */
+(function () {
+  var btns = document.querySelectorAll('.pg-filters [data-f]');
+  var cards = document.querySelectorAll('.pg-grid .pg-card');
+  btns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      var f = b.dataset.f;
+      btns.forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+      cards.forEach(function (c) {
+        var tags = (c.dataset.tags || '').split(' ');
+        c.hidden = !(f === 'all' || tags.indexOf(f) > -1);
+      });
+    });
+  });
+  var gv = document.getElementById('gview');
+  document.querySelectorAll('.acard[data-g]').forEach(function (c) {
+    c.addEventListener('click', function () {
+      setTimeout(function () { if (gv && !gv.hidden) gv.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60);
+    });
+  });
+  var back = document.getElementById('gBack');
+  if (back) back.addEventListener('click', function () {
+    setTimeout(function () { var s = document.getElementById('semua'); if (s) s.scrollIntoView({ block: 'start' }); }, 60);
+  });
+})();
