@@ -113,3 +113,6 @@ body.pg::after{display:none}
   .pg .gview canvas{height:62vh}
 }
 @media (prefers-reduced-motion:reduce){.pg-mq,.pg-stars span{animation:none}}
+
+.pg-exp{margin:0}
+.pg-exp-d{display:block;padding-top:8px;font-size:15px;color:#C4C0CB;max-width:60ch}

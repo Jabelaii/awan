@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Marimba Pond · Triawan Bigwanto</title>
+<meta name="claude:search" content="Audio visualizer santai: kolam malam dengan bulan, ikan koi, teratai, dan bilah marimba kayu yang memunculkan riak cahaya setiap kali nada marimba berbunyi. Pengunjung mengetuk layar atau menekan tombol keyboard untuk memainkan nada, menggerakkan tangan di depan webcam, atau membiarkan melodi berjalan sendiri. Bisa juga mengupload video atau audio: nada di dalamnya dideteksi dan dimainkan ulang sebagai marimba. Gaya malam yang tenang dengan aksen biru, mirip mainan musik generatif atau ambient music toy.">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon-v2.svg"> <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32-v2.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon-v2.png">
+<link rel="canonical" href="https://triawanbigwanto.vercel.app/marimba">
+<meta name="description" content="Marimba Pond: visualizer marimba di kolam malam. Ketuk, pakai keyboard, upload video, atau mainkan dengan gerakan tangan lewat webcam.">
+<meta name="theme-color" content="#07080D">
+<script defer src="/_vercel/insights/script.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#07080D;--ink:#ECEAE4;--mute:#9C99A6;--acc:#4D7CFF;--line:#24232C}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,select,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#pond{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:crosshair}
+.top{position:fixed;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:20px clamp(16px,3vw,36px);pointer-events:none}
+.top .back{pointer-events:auto;display:inline-flex;min-height:44px;align-items:center;color:var(--mute);text-decoration:none;font-size:13px;text-transform:uppercase;letter-spacing:.05em}
+.top .back:hover{color:var(--ink)}
+.top h1{margin:0;font-size:clamp(40px,7vw,96px);line-height:.85;font-weight:900;font-stretch:62%;letter-spacing:-.04em;text-transform:uppercase}
+.top h1 span{color:var(--acc)}
+.top p{margin:10px 0 0;max-width:34ch;color:var(--mute);font-size:15px}
+.now{text-align:right;color:var(--mute);font-size:13px;pointer-events:none}
+.now b{display:block;color:var(--ink);font-size:clamp(28px,4vw,48px);font-weight:800;font-stretch:70%;line-height:1}
+</style>
+<canvas id="pond" aria-label="Kolam riak cahaya yang bereaksi pada nada marimba. Ketuk untuk memainkan nada."></canvas>
+<header class="top">
+  <div><a class="back" href="/playground">← Playground</a><h1>Marimba <span>Pond</span></h1><p>Ketuk kolamnya untuk membunyikan marimba, atau upload video dan biarkan nadanya dibaca jadi riak. Keyboard: A–L, Spasi untuk main sendiri. Atau pakai tangan lewat webcam.</p></div>
+  <div class="now" aria-live="polite">Nada<b id="note">–</b><span id="scaleName">Degung (Sunda)</span></div>
+</header>
+
+<style>
+.bar{position:fixed;left:50%;bottom:clamp(14px,3vh,28px);transform:translateX(-50%);display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;padding:8px;width:min(1140px,calc(100% - 24px));background:rgba(14,14,20,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px}
+.bar button,.bar select{min-height:44px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:0 16px;cursor:pointer}
+.bar button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#07080D;font-weight:600}
+.bar select{appearance:none;padding-right:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%239C99A6' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 14px center}
+.bar select option{background:#14141b}
+.bar label{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:13px;padding:0 8px}
+.bar input[type=range]{width:80px;accent-color:var(--acc)}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.keys{display:none;position:fixed;left:0;right:0;bottom:calc(clamp(14px,3vh,28px) + 84px);text-align:center;color:var(--mute);font-size:13px;pointer-events:none}
+.keys kbd{font:inherit;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin:0 1px;color:var(--ink)}
+@media(max-width:1000px){.keys{display:none}}
+@media(max-width:640px){.bar{border-radius:22px;gap:6px;padding:6px}.bar label{padding:0 4px;font-size:12px}.bar input[type=range]{width:64px}.bar button,.bar select,.up{min-height:40px;padding:0 12px!important;font-size:14px!important}}
+</style>
+<nav class="bar" aria-label="Kontrol">
+  <button type="button" id="auto" aria-pressed="false">Main sendiri</button>
+  <select id="scale" aria-label="Tangga nada">
+    <option value="degung">Degung (Sunda)</option>
+    <option value="penta">Pentatonik mayor</option>
+    <option value="hira">Hirajoshi</option>
+  </select>
+  <label>Tempo <input type="range" id="tempo" min="40" max="110" value="64" aria-label="Tempo"></label>
+  <label>Gema <input type="range" id="space" min="0" max="100" value="55" aria-label="Gema"></label>
+  <button type="button" id="clear">Tenangkan</button>
+  <button type="button" id="hand" aria-pressed="false">✋ Pakai tangan</button>
+  <label class="up" for="file">Upload video</label>
+  <input type="file" id="file" accept="video/*,audio/*" hidden>
+</nav>
+
+<style>
+.up{min-height:44px;border:1px solid var(--acc)!important;border-radius:999px;padding:0 16px!important;color:var(--ink)!important;font-size:16px!important;cursor:pointer}
+.vid{position:fixed;right:clamp(16px,3vw,36px);top:120px;width:min(300px,42vw);background:rgba(14,14,20,.8);border:1px solid var(--line);border-radius:14px;overflow:hidden;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.vid[hidden]{display:none}
+.vid video{display:block;width:100%;max-height:190px;background:#000;object-fit:contain}
+.vid .row{display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px}
+.vid button{min-height:36px;border:1px solid var(--line);background:transparent;border-radius:999px;padding:0 12px;cursor:pointer;font-size:13px}
+.vid button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#07080D;font-weight:600}
+.vid .hint{width:100%;padding:0 4px;color:var(--mute);font-size:13px}
+.vid .meter{height:3px;background:var(--line)}
+.vid .meter i{display:block;height:100%;width:0;background:var(--acc);transition:width .1s}
+@media(max-width:640px){.vid{top:auto;bottom:150px;right:12px;width:min(260px,70vw)}}
+</style>
+<style>
+.cam{position:fixed;right:clamp(16px,3vw,36px);top:120px;width:min(240px,38vw);border-radius:14px;overflow:hidden;border:1px solid var(--line);background:rgba(14,14,20,.8)}
+.cam[hidden]{display:none}
+.cam video{display:block;width:100%;transform:scaleX(-1);opacity:.75}
+.cam p{margin:0;padding:8px 10px;font-size:13px;color:var(--mute)}
+.cam p b{color:var(--ink);font-weight:600}
+.cam ul{margin:0;padding:0 10px 10px 26px;font-size:12px;color:var(--mute)}
+.camon .vid{top:400px}
+@media(max-width:640px){.cam{top:auto;bottom:190px;width:150px}.cam ul{display:none}.camon .vid{top:auto;bottom:190px;right:auto;left:12px;width:180px}}
+</style>
+<aside class="cam" id="cam" hidden aria-label="Kamera untuk gesture tangan">
+  <video id="camVideo" playsinline muted></video>
+  <p id="handStatus">Menyiapkan kamera…</p>
+  <ul><li>Cubit (jempol + telunjuk): main nada</li><li>Tangan terbuka: main sendiri</li><li>Kepalan: berhenti</li></ul>
+</aside>
+<aside class="vid" id="vid" hidden aria-label="Video yang diupload">
+  <video id="video" playsinline controls></video>
+  <div class="meter"><i id="meter"></i></div>
+  <div class="row" role="group" aria-label="Suara">
+    <button type="button" data-mode="orig">Suara asli</button>
+    <button type="button" data-mode="mar" aria-pressed="true">Marimba</button>
+    <button type="button" data-mode="both">Keduanya</button>
+    <button type="button" id="closeVid" aria-label="Tutup video">✕</button>
+    <p class="hint" id="detect">Nada terdeteksi: –</p>
+  </div>
+</aside>
+<p class="keys">Keyboard: <kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>F</kbd><kbd>G</kbd><kbd>H</kbd><kbd>J</kbd><kbd>K</kbd><kbd>L</kbd> · <kbd>Spasi</kbd> main sendiri</p>
+
+<style>
+.start{position:fixed;inset:0;display:grid;place-items:center;background:rgba(7,8,13,.55);border:0;width:100%;cursor:pointer;transition:opacity .6s}
+.start span{display:inline-flex;align-items:center;gap:12px;padding:18px 28px;border-radius:999px;background:var(--acc);color:#07080D;font-weight:700;font-size:15px;text-transform:uppercase;letter-spacing:.04em;box-shadow:0 0 60px rgba(77,124,255,.45)}
+.start.gone{opacity:0;pointer-events:none}
+</style>
+<button class="start" id="start" type="button"><span>▶ Ketuk untuk mulai</span></button>
+
+<script src="/assets/js/marimba.js"></script>
+
+</body>
+</html>
