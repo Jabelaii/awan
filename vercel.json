@@ -1,19 +1,5 @@
 {
   "cleanUrls": true,
-  "rewrites": [
-    {
-      "source": "/playground/marimba",
-      "destination": "/marimba.html"
-    },
-    {
-      "source": "/playground/photobooth",
-      "destination": "/photobooth.html"
-    },
-    {
-      "source": "/playground/dunia",
-      "destination": "/dunia.html"
-    }
-  ],
   "redirects": [
     {
       "source": "/marimba",
