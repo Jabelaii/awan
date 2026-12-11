@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Floor Stage AR Camera — Triawan Bigwanto</title>
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon-v2.svg"> <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32-v2.png">
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="/assets/ar/ar-camera.css">
+<link rel="modulepreload" href="/assets/vendor/three/three.module.js">
+<link rel="preload" href="/assets/ar/models/floor-stage.glb" as="fetch" crossorigin>
+</head>
+<body data-slug="floor-stage" data-name="Floor Stage">
+<div id="stage">
+  <video id="cam" playsinline muted autoplay loop></video>
+  <canvas id="gl"></canvas>
+  <div id="timer">00:00</div>
+  <div id="top">
+    <a class="btn" id="bBack" href="/playground/ar">← AR</a>
+    <button class="btn" id="bFlip" title="Ganti kamera">⟲ Kamera</button>
+    <button class="btn" id="bSpin" title="Putar otomatis">Putar</button>
+    <button class="btn" id="bShadow" title="Bayangan">Bayangan</button>
+    <button class="btn" id="bReset" title="Reset posisi">Reset</button>
+  </div>
+  <div id="hint">Geser 1 jari = pindah · Cubit = ukuran · Putar 2 jari = rotasi<br>(Mouse: drag = pindah, scroll = ukuran, Shift+drag = rotasi)</div>
+  <div id="bottom"><button id="rec" aria-label="Rekam"><i></i></button></div>
+</div>
+
+<div id="start">
+  <a id="back" href="/playground/ar">← AR</a>
+  <h1>Floor Stage<br>AR Camera</h1>
+  <p>Model 3D tampil di atas kamera. Tekan tombol merah untuk merekam, lalu simpan videonya.</p>
+  <button class="big" id="bCam">Buka kamera</button>
+  <label class="big ghost" style="display:flex;align-items:center;justify-content:center">Pakai video dari galeri<input type="file" id="fVid" accept="video/*"></label>
+  <div id="err"></div>
+  <div id="bar"><i></i></div>
+  <div id="load">Memuat model 3D…</div>
+</div>
+
+<div id="result">
+  <video id="out" controls playsinline loop></video>
+  <div class="row">
+    <a class="big" id="bSave" style="display:flex;align-items:center;justify-content:center;text-decoration:none">Simpan video</a>
+    <button class="big ghost" id="bShare">Bagikan</button>
+    <button class="big ghost" id="bAgain">Rekam lagi</button>
+  </div>
+  <div id="fmt" style="font-size:12px;opacity:.6"></div>
+</div>
+
+<script type="module" src="/assets/ar/ar-camera.js"></script>
+</body>
+</html>
