@@ -1,5 +1,36 @@
 {
   "cleanUrls": true,
+  "rewrites": [
+    {
+      "source": "/playground/marimba",
+      "destination": "/marimba.html"
+    },
+    {
+      "source": "/playground/photobooth",
+      "destination": "/photobooth.html"
+    },
+    {
+      "source": "/playground/dunia",
+      "destination": "/dunia.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/marimba",
+      "destination": "/playground/marimba",
+      "permanent": true
+    },
+    {
+      "source": "/photobooth",
+      "destination": "/playground/photobooth",
+      "permanent": true
+    },
+    {
+      "source": "/dunia",
+      "destination": "/playground/dunia",
+      "permanent": true
+    }
+  ],
   "headers": [
     {
       "source": "/(.*)",
