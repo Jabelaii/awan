@@ -5,68 +5,100 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Photobooth · Triawan Bigwanto</title>
-<meta name="description" content="Photobooth 3D di browser: putar booth-nya, ambil foto, hias dengan frame, filter, coretan, dan tulisan, lalu unduh.">
+<meta name="description" content="Photobooth di browser: pilih layout strip, filter, dan warna frame, foto dengan hitung mundur, lalu unduh hasilnya.">
 <meta name="author" content="Triawan Bigwanto">
-<meta name="theme-color" content="#0B0A0F">
+<meta name="theme-color" content="#07080D">
 <link rel="canonical" href="https://triawanbigwanto.vercel.app/playground/photobooth">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://triawanbigwanto.vercel.app/playground/photobooth">
-<meta property="og:title" content="Playground · Triawan Bigwanto">
-<meta property="og:description" content="Proyek pribadi di luar jam kerja. Mini game, 3D World, dan photobooth di browser.">
+<meta property="og:title" content="Photobooth · Triawan Bigwanto">
+<meta property="og:description" content="Foto strip ala photobooth, langsung dari kamera browser.">
 <meta property="og:image" content="https://triawanbigwanto.vercel.app/assets/img/og.jpg">
-<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/svg+xml" href="/assets/img/favicon-v2.svg"> <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32-v2.png">
 <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon-v2.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
-<link rel="stylesheet" href="/assets/css/style.953e27e6.css">
-<link rel="stylesheet" href="/assets/css/playground.css">
-<link rel="stylesheet" href="/assets/css/pg.css?v=20261212">
+<link rel="stylesheet" href="/assets/css/booth.css?v=20261212b">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
-<body class="pg pg-photo">
-
-<div class="stubs" hidden aria-hidden="true">
-  <canvas id="scene" data-off="1" width="1" height="1"></canvas>
-  <div id="cursor"></div><div id="stars"></div>
-  <button type="button" id="lite"><span></span></button><button type="button" id="langBtn"></button>
-  <aside class="hud"><span id="hScene"></span><b id="hIdx"></b><b id="hCount"></b><b id="hMorph"></b><b id="hFps"></b></aside>
-  <span id="xrInfo"></span><button type="button" id="btnAR"></button><button type="button" id="btnVR"></button>
-  <span id="email">triawanb28@gmail.com</span><button type="button" id="copy"></button>
-  <ul class="rail"><li><a href="#hero"><span></span><i></i></a></li></ul>
-</div>
-
-<header class="pg-bar pg-bar-solo">
+<body>
+<header class="bar">
   <a href="/playground">← Playground</a>
-  <span class="pg-tools"><button class="pg-pill" type="button" id="snd" aria-pressed="false"><i></i><span>Suara</span></button><span class="pg-acc">/photobooth</span></span>
+  <span class="acc">/photobooth</span>
 </header>
-<main id="game">
-<section class="pg-sec pg-booth-sec" style="padding-top:clamp(24px,4vw,56px)">
-  <div class="pg-booth-txt">
-    <p class="pg-lbl pg-acc">Three.js · kamera browser</p>
-    <h2>Photo<br>booth</h2>
-    <p>Putar booth-nya, ambil foto, lalu hias dengan frame, filter, coretan, atau tulisan. Hasilnya bisa langsung diunduh.</p>
-  </div>
-  <div class="booth pg-booth" id="booth">
-    <canvas id="boothCanvas" role="img" aria-label="Model 3D photobooth kayu di atas tripod. Bisa diputar dan dipakai buat foto."></canvas>
-    <div class="booth-ui">
-      <button class="copy" type="button" id="shootBtn">Ambil foto</button>
-      <div class="chips" id="countChips" role="group" aria-label="Jumlah foto"></div>
-      <button class="copy" type="button" id="saveShot" hidden>Edit &amp; download</button>
-      <span class="mono" id="boothMsg">Geser buat muter booth-nya. Klik buat foto.</span>
-    </div>
+
+<main class="wrap">
+  <div class="intro">
+    <h1>Photo<span>booth</span></h1>
+    <p>Pilih layout, gaya, lalu tekan tombol foto. Kamera menghitung mundur 3 detik untuk tiap pose. Fotonya tidak dikirim ke mana-mana, semua diproses di browser kamu.</p>
   </div>
 
-</section>
+  <div class="booth">
+    <section class="cam" aria-label="Kamera">
+      <div class="stage" id="stage">
+        <canvas id="view" aria-label="Pratinjau kamera dengan filter"></canvas>
+        <div class="start" id="start">
+          <p class="big">Siap foto?</p>
+          <button class="btn primary" type="button" id="bCam">Nyalakan kamera</button>
+          <label class="btn ghost">Pakai foto dari galeri<input type="file" id="fUp" accept="image/*" multiple hidden></label>
+          <p class="err" id="err" role="alert"></p>
+        </div>
+        <div class="count" id="count" aria-live="assertive"></div>
+        <div class="flash" id="flash"></div>
+        <div class="pose" id="pose"></div>
+      </div>
+      <div class="shoot">
+        <button class="shutter" type="button" id="bShoot" disabled aria-label="Mulai foto"><i></i></button>
+        <div class="shoot-txt"><b id="shootLbl">Mulai foto</b><span id="shootSub">Nyalakan kamera dulu</span></div>
+        <button class="btn small ghost" type="button" id="bFlip" hidden>Kamera depan / belakang</button>
+      </div>
+    </section>
+
+    <aside class="panel" aria-label="Pengaturan dan hasil">
+      <div class="step">
+        <p class="lbl"><em>1</em>Layout</p>
+        <div class="chips" id="cLayout">
+          <button type="button" data-v="single" aria-pressed="false"><i class="ic ic-1"></i>1 foto</button>
+          <button type="button" data-v="strip" aria-pressed="true"><i class="ic ic-3"></i>Strip 3</button>
+          <button type="button" data-v="grid" aria-pressed="false"><i class="ic ic-4"></i>Grid 4</button>
+        </div>
+      </div>
+      <div class="step">
+        <p class="lbl"><em>2</em>Filter</p>
+        <div class="chips" id="cFilter">
+          <button type="button" data-v="normal" aria-pressed="true">Normal</button>
+          <button type="button" data-v="bw" aria-pressed="false">Hitam putih</button>
+          <button type="button" data-v="warm" aria-pressed="false">Hangat</button>
+          <button type="button" data-v="cool" aria-pressed="false">Dingin</button>
+          <button type="button" data-v="vintage" aria-pressed="false">Vintage</button>
+          <button type="button" data-v="pop" aria-pressed="false">Pop</button>
+        </div>
+      </div>
+      <div class="step">
+        <p class="lbl"><em>3</em>Frame &amp; tulisan</p>
+        <div class="chips sw" id="cFrame">
+          <button type="button" data-v="#111114" aria-pressed="true" aria-label="Hitam"><i style="background:#111114"></i>Hitam</button>
+          <button type="button" data-v="#ECEAE4" aria-pressed="false" aria-label="Putih tulang"><i style="background:#ECEAE4"></i>Putih</button>
+          <button type="button" data-v="#4D7CFF" aria-pressed="false" aria-label="Biru"><i style="background:#4D7CFF"></i>Biru</button>
+          <button type="button" data-v="#E8B4C8" aria-pressed="false" aria-label="Pink"><i style="background:#E8B4C8"></i>Pink</button>
+        </div>
+        <input id="tCap" maxlength="24" value="awan photobooth" aria-label="Tulisan di frame" autocomplete="off">
+      </div>
+      <div class="result">
+        <p class="lbl"><em>4</em>Hasil <span id="prog">0/3</span></p>
+        <div class="out"><canvas id="out" aria-label="Hasil photobooth"></canvas></div>
+        <div class="acts" id="acts" hidden>
+          <a class="btn primary" id="bSave" download="photobooth.jpg" href="#">Download</a>
+          <button class="btn ghost" type="button" id="bShare" hidden>Bagikan</button>
+          <button class="btn ghost" type="button" id="bAgain">Foto ulang</button>
+        </div>
+      </div>
+    </aside>
+  </div>
 </main>
 
-<footer class="pg-foot pg-lbl"><p>© 2026 Triawan Bigwanto · Bandung</p><a href="/">Kembali ke halaman utama →</a></footer>
-
-<div class="flash" id="flash" aria-hidden="true"></div> <div class="editor" id="editor" role="dialog" aria-modal="true" aria-label="Edit foto photobooth" hidden> <div class="ed-wrap"> <div class="ed-prev"><canvas id="edCanvas" width="1080" height="1350" role="img" aria-label="Pratinjau foto dengan frame"></canvas></div> <div class="ed-side"> <div class="ed-head"><span class="mono" data-en="Edit photo">Edit foto</span><button class="copy" type="button" id="edClose" data-en="Close">Tutup</button></div> <div class="ed-group"><span class="mono" data-en="Size">Ukuran</span><div class="chips" id="edFormats"></div></div> <div class="ed-group"><span class="mono">Frame</span><div class="chips" id="edFrames"></div></div> <div class="ed-group"><span class="mono">Filter</span><div class="chips" id="edFilters"></div></div> <div class="ed-group"><span class="mono" data-en="Beautify">Percantik</span> <label class="ed-range"><span data-en="Smooth">Haluskan</span><input type="range" id="edSmooth" min="0" max="100" value="0"><b id="edSmoothV">0</b></label> <label class="ed-range"><span data-en="Brighten">Cerahkan</span><input type="range" id="edBright" min="-40" max="60" value="0"><b id="edBrightV">0</b></label> </div> <div class="ed-group"><span class="mono" data-en="Doodle">Coret-coret</span> <div class="chips"><button class="chip" type="button" id="edDraw" aria-pressed="false">Coret: off</button><button class="chip" type="button" id="edUndo" data-en="Undo">Undo</button><button class="chip" type="button" id="edWipe" data-en="Clear all">Hapus semua</button></div> <div class="chips" id="edBrushes"></div> <div class="swatches" id="edColors" role="group" aria-label="Warna" data-en-label="Colour"></div> <label class="ed-range"><span data-en="Size">Tebal</span><input type="range" id="edSize" min="4" max="48" value="12"><b id="edSizeV">12</b></label> </div> <label class="ed-group" for="edCaption"><span class="mono" data-en="Caption">Tulisan</span><input id="edCaption" maxlength="28" value="LOOKS photobooth" autocomplete="off"></label> <div class="ed-actions"><button class="copy" type="button" id="edDownload">Download</button><button class="snd" type="button" id="edShare" hidden><span data-en="Share">Bagikan</span></button></div> <p class="mono ed-note" id="edNote"></p> </div> </div> </div> 
-
-
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="/assets/js/app.pg2.js?v=20261212"></script>
+<footer class="foot"><span>© 2026 Triawan Bigwanto · Bandung</span><a href="/">Halaman utama →</a></footer>
+<script src="/assets/js/booth.js?v=20261212b"></script>
 </body>
 </html>
