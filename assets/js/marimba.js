@@ -311,6 +311,7 @@ function drawBars(t, dt) {
     cx.fillRect(r.x + r.w * .3, r.y + r.h, r.w * .4, BAR.h * .5 * (1 - i / DEGREES * .4));
     cx.save();
     if (h > 0) { cx.shadowColor = `hsla(${hueFor(i)},95%,65%,${h})`; cx.shadowBlur = 30 * h; }
+    else if (typeof barHover !== 'undefined' && barHover[i] > 0) { cx.shadowColor = `hsla(${hueFor(i)},95%,65%,${barHover[i] * .6})`; cx.shadowBlur = 16; }
     const g = cx.createLinearGradient(r.x, 0, r.x + r.w, 0);
     g.addColorStop(0, '#6E4524'); g.addColorStop(.5, '#A97342'); g.addColorStop(1, '#7A4E2A');
     cx.fillStyle = g; roundRect(r.x, r.y + press, r.w, r.h, 5); cx.fill();
@@ -393,7 +394,9 @@ const MP = '/assets/vendor/mediapipe';
 const MODEL = 'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task';
 const camV = $('camVideo');
 let hands = null, handOn = false, stream = null, lastVT = -1, hand = null;
-let pinching = false, poseName = '', poseSince = 0;
+let poseName = '', poseSince = 0;
+const H2 = [0, 1].map(() => ({sx: 0, sy: 0, vy: 0, seen: false, pinch: false, cool: 0, pts: null}));
+const barHover = new Float32Array(13);
 const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 function status(t) { $('handStatus').innerHTML = t; }
 async function handStart() {
@@ -411,7 +414,7 @@ async function handStart() {
       const {FilesetResolver, HandLandmarker} = await import(MP + '/vision_bundle.mjs');
       const fs = await FilesetResolver.forVisionTasks(MP + '/wasm');
       hands = await HandLandmarker.createFromOptions(fs, {
-        baseOptions: {modelAssetPath: MODEL, delegate: 'GPU'}, runningMode: 'VIDEO', numHands: 1,
+        baseOptions: {modelAssetPath: MODEL, delegate: 'GPU'}, runningMode: 'VIDEO', numHands: 2,
         minHandDetectionConfidence: .6, minTrackingConfidence: .5
       });
     } catch (e) {
@@ -422,7 +425,7 @@ async function handStart() {
   status('Angkat tangan ke depan kamera');
 }
 function handStop(keepPanel) {
-  handOn = false; hand = null;
+  handOn = false; hand = null; H2.forEach(h => { h.seen = false; h.pts = null; });
   if (stream) { stream.getTracks().forEach(t => t.stop()); stream = null; }
   $('hand').setAttribute('aria-pressed', 'false'); $('hand').textContent = '✋ Pakai tangan';
   if (!keepPanel) { $('cam').hidden = true; document.body.classList.remove('camon'); }
@@ -435,42 +438,72 @@ function fingersUp(l) {
   for (const [tip, pip] of [[8,6],[12,10],[16,14],[20,18]]) if (D(l[tip], wrist) > D(l[pip], wrist) * 1.12) n++;
   return n;
 }
+// Peta area tengah kamera ke seluruh layar, supaya tangan tidak perlu bergerak jauh.
+const span = (v, lo, hi) => Math.max(0, Math.min(1, (v - lo) / (hi - lo)));
+let lastTrackT = 0;
 function trackHand(now) {
   if (!handOn || !hands || camV.readyState < 2) return;
   if (camV.currentTime === lastVT) return;
   lastVT = camV.currentTime;
   let r; try { r = hands.detectForVideo(camV, now); } catch (e) { return; }
-  const l = r && r.landmarks && r.landmarks[0];
-  if (!l) { hand = null; pinching = false; status('Angkat tangan ke depan kamera'); return; }
-  hand = l.map(p => ({x: (1 - p.x) * W, y: p.y * H}));
-  const size = D(l[0], l[9]) || .1, pinch = D(l[4], l[8]) / size;
-  const tip = {x: (hand[4].x + hand[8].x) / 2, y: (hand[4].y + hand[8].y) / 2};
-  if (!pinching && pinch < .32) {
-    pinching = true;
-    const deg = Math.max(0, Math.min(DEGREES - 1, Math.floor(tip.x / W * DEGREES)));
-    play(deg, tip.x, tip.y, Math.min(1, .5 + (1 - tip.y / H) * .5));
-  } else if (pinching && pinch > .5) pinching = false;
-  const up = fingersUp(l), pose = up >= 4 && pinch > .6 ? 'open' : up === 0 && pinch > .25 ? 'fist' : '';
+  const dt = Math.max(.016, Math.min(.1, (now - lastTrackT) / 1000)); lastTrackT = now;
+  const list = (r && r.landmarks) || [];
+  H2.forEach((h, i) => {
+    const l = list[i];
+    if (!l) { h.seen = false; h.pts = null; return; }
+    const map = p => ({x: span(1 - p.x, .15, .85) * W, y: span(p.y, .12, .82) * H});
+    h.pts = l.map(map);
+    const tip = h.pts[8];
+    if (!h.seen) { h.sx = tip.x; h.sy = tip.y; h.vy = 0; h.seen = true; }
+    const ny = h.sy + (tip.y - h.sy) * .6;
+    h.vy = h.vy * .4 + ((ny - h.sy) / H / dt) * .6;
+    h.sx += (tip.x - h.sx) * .6; h.sy = ny;
+    const deg = Math.max(0, Math.min(DEGREES - 1, Math.floor(h.sx / W * DEGREES)));
+    barHover[deg] = 1;
+    // 1) Pukul: telunjuk turun cepat, seperti memukul bilah marimba
+    const strike = h.vy > 1.1 && now > h.cool;
+    // 2) Cubit: jempol + telunjuk ketemu
+    const size = D(l[0], l[9]) || .1, pr = D(l[4], l[8]) / size;
+    const pinchNow = !h.pinch && pr < .42 && now > h.cool;
+    if (pr < .42) h.pinch = true; else if (pr > .58) h.pinch = false;
+    if (strike || pinchNow) {
+      play(deg, h.sx, h.sy, Math.min(1, .55 + Math.min(.45, (strike ? h.vy : 1) * .15)));
+      h.cool = now + 170;
+    }
+  });
+  const main = list[0];
+  if (!main) { hand = null; status('Angkat tangan ke depan kamera'); return; }
+  hand = H2[0].pts;
+  const up = fingersUp(main), pr0 = D(main[4], main[8]) / (D(main[0], main[9]) || .1);
+  const pose = up >= 4 && pr0 > .6 ? 'open' : up === 0 && pr0 > .25 ? 'fist' : '';
   if (pose !== poseName) { poseName = pose; poseSince = now; }
-  if (pose && now - poseSince > 800) {
+  if (pose && now - poseSince > 900) {
     if (pose === 'open' && !auto) { toggleAuto(true); status('<b>Tangan terbuka</b>: main sendiri'); }
     if (pose === 'fist' && auto) { toggleAuto(false); status('<b>Kepalan</b>: berhenti'); }
     poseSince = now + 1e9;
   }
-  if (!pose) status(pinching ? '<b>Cubit</b>: nada!' : 'Cubit untuk main nada');
+  if (!pose) status('<b>Pukul ke bawah</b> pakai telunjuk, atau <b>cubit</b>');
 }
 function drawHand() {
-  if (!hand) return;
-  cx.save(); cx.globalCompositeOperation = 'lighter';
-  cx.strokeStyle = 'rgba(77,124,255,.55)'; cx.lineWidth = 2; cx.lineCap = 'round';
-  cx.beginPath(); for (const [a, b] of BONES) { cx.moveTo(hand[a].x, hand[a].y); cx.lineTo(hand[b].x, hand[b].y); } cx.stroke();
-  cx.fillStyle = 'rgba(236,234,228,.8)';
-  for (const p of hand) { cx.beginPath(); cx.arc(p.x, p.y, 2.5, 0, 7); cx.fill(); }
-  const tx = (hand[4].x + hand[8].x) / 2, ty = (hand[4].y + hand[8].y) / 2, rr = pinching ? 16 : 26;
-  const g = cx.createRadialGradient(tx, ty, 0, tx, ty, rr * 2);
-  g.addColorStop(0, pinching ? 'rgba(160,190,255,.9)' : 'rgba(77,124,255,.45)'); g.addColorStop(1, 'rgba(77,124,255,0)');
-  cx.fillStyle = g; cx.beginPath(); cx.arc(tx, ty, rr * 2, 0, 7); cx.fill();
-  cx.strokeStyle = 'rgba(236,234,228,.7)'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(tx, ty, rr, 0, 7); cx.stroke();
-  cx.restore();
+  for (let i = 0; i < DEGREES; i++) barHover[i] = Math.max(0, barHover[i] - .08);
+  for (const h of H2) {
+    if (!h.pts) continue;
+    cx.save(); cx.globalCompositeOperation = 'lighter';
+    cx.strokeStyle = 'rgba(77,124,255,.45)'; cx.lineWidth = 2; cx.lineCap = 'round';
+    cx.beginPath(); for (const [a, b] of BONES) { cx.moveTo(h.pts[a].x, h.pts[a].y); cx.lineTo(h.pts[b].x, h.pts[b].y); } cx.stroke();
+    // kolom nada di bawah kursor
+    const deg = Math.max(0, Math.min(DEGREES - 1, Math.floor(h.sx / W * DEGREES))), cw = W / DEGREES;
+    const cg = cx.createLinearGradient(0, WT, 0, H);
+    cg.addColorStop(0, `hsla(${hueFor(deg)},90%,60%,0)`); cg.addColorStop(1, `hsla(${hueFor(deg)},90%,60%,.12)`);
+    cx.fillStyle = cg; cx.fillRect(deg * cw, WT, cw, H - WT);
+    const rr = 18 + Math.max(0, h.vy) * 6;
+    const g = cx.createRadialGradient(h.sx, h.sy, 0, h.sx, h.sy, rr * 2);
+    g.addColorStop(0, `hsla(${hueFor(deg)},95%,75%,.8)`); g.addColorStop(1, 'rgba(77,124,255,0)');
+    cx.fillStyle = g; cx.beginPath(); cx.arc(h.sx, h.sy, rr * 2, 0, 7); cx.fill();
+    cx.strokeStyle = 'rgba(236,234,228,.8)'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(h.sx, h.sy, 14, 0, 7); cx.stroke();
+    cx.restore();
+    cx.fillStyle = 'rgba(236,234,228,.85)'; cx.font = '600 12px Archivo, sans-serif'; cx.textAlign = 'center';
+    cx.fillText(noteAt(deg).name, h.sx, h.sy - 26);
+  }
 }
 }
