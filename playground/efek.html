@@ -21,6 +21,7 @@ button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 .send{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(236,234,228,.12)}.send span{font-size:14px;color:var(--mute)}.send-note{flex-basis:100%;margin:0;font-size:13px;line-height:1.5;color:var(--mute);max-width:60ch}
+.efoot{max-width:1400px;margin:0 auto;padding:20px 20px 32px;display:flex;justify-content:space-between;gap:16px;color:var(--mute);font-size:13px}.efoot a{color:var(--mute)}
 </style>
 </head>
 <body>
@@ -65,7 +66,6 @@ h1 span{color:var(--acc)}
         <b>Taruh foto atau video di sini</b>
         <span class="btn p">Pilih foto / video</span>
         <small>JPG / PNG / MP4 / MOV / WebM</small>
-        <small>File dan hasilnya otomatis tersimpan privat untuk Awan.</small>
         <input type="file" id="file" accept="video/*,image/*" hidden>
       </label>
     </div>
@@ -277,8 +277,9 @@ void main(){
  gl_FragColor=vec4(fin,1.);
 }
 </script>
+<footer class="efoot"><span>© 2026 Triawan Bigwanto · Bandung</span><a href="/privasi">Privasi</a></footer>
 <script src="/assets/js/kirim.js?v=20261215"></script>
-<script src="/assets/js/efek.js?v=20261215d"></script>
+<script src="/assets/js/efek.js?v=20261215e"></script>
 
 </body>
 </html>
