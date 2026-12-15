@@ -18,7 +18,7 @@
     x.onclick=function(){
       if(x.dataset.c!=='1'){x.dataset.c='1';x.textContent='Yakin?';setTimeout(function(){x.dataset.c='';x.textContent='Hapus'},3000);return}
       x.disabled=true;
-      fetch('/api/efek-list?url='+encodeURIComponent(b.url),{method:'DELETE',headers:{'x-admin-key':key}}).then(function(r){if(r.ok)d.remove();else{x.disabled=false;x.textContent='Gagal'}});
+      fetch('/api/efek-list?path='+encodeURIComponent(b.pathname),{method:'DELETE',headers:{'x-admin-key':key}}).then(function(r){if(r.ok)d.remove();else{x.disabled=false;x.textContent='Gagal'}});
     };
     meta.appendChild(s);var w=document.createElement('span');w.appendChild(a);w.appendChild(document.createTextNode(' '));w.appendChild(x);meta.appendChild(w);
     d.appendChild(meta);return d;

@@ -195,7 +195,7 @@ if($('send'))$('send').onclick=async()=>{
     const lib=await loadBlobLib();
     const day=new Date().toISOString().slice(0,10);
     const name=`efek/${day}/${slug(S.style)}-${slug(S.name)}.${L.ext}`;
-    await lib.upload(name,L.blob,{access:'public',handleUploadUrl:'/api/efek-upload',contentType:L.blob.type||(L.ext==='png'?'image/png':'video/'+L.ext),onUploadProgress:e=>{st.textContent=`Mengirim… ${Math.round(e.percentage)}%`}});
+    await lib.upload(name,L.blob,{access:'private',handleUploadUrl:'/api/efek-upload',contentType:L.blob.type||(L.ext==='png'?'image/png':'video/'+L.ext),onUploadProgress:e=>{st.textContent=`Mengirim… ${Math.round(e.percentage)}%`}});
     st.textContent='Terkirim. Makasih!';b.textContent='Terkirim';
   }catch(e){b.disabled=false;const m=String(e&&e.message||e);st.textContent=/kuota/i.test(m)?'Kuota hari ini penuh, coba lagi besok.':'Gagal mengirim. Coba lagi nanti.';console.warn('upload',m)}
 };
