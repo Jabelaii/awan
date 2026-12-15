@@ -14,7 +14,7 @@ function authed(req) {
 }
 const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 function clean(b) {
-  const layout = ['single', 'strip', 'grid'].includes(b.layout) ? b.layout : 'strip';
+  const layout = ['single', 'strip', 'grid', 'strip4', 'polaroid'].includes(b.layout) ? b.layout : 'strip';
   return {
     v: 1,
     slug: b.slug,

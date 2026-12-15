@@ -10,8 +10,10 @@
     single: { W: 1080, H: 1350, slots: [[50, 50, 980, 1110]], cap: 1160 },
     strip:  { W: 600, H: 1560, slots: [[36, 36, 528, 396], [36, 452, 528, 396], [36, 868, 528, 396]], cap: 1264 },
     grid:   { W: 1080, H: 1350, slots: [[44, 44, 487, 584], [549, 44, 487, 584], [44, 646, 487, 584], [549, 646, 487, 584]], cap: 1230 },
+    strip4: { W: 600, H: 1960, slots: [[36, 36, 528, 396], [36, 448, 528, 396], [36, 860, 528, 396], [36, 1272, 528, 396]], cap: 1680 },
+    polaroid: { W: 1080, H: 1300, slots: [[60, 60, 960, 960]], cap: 1040 },
   };
-  const S = { layout: 'strip', filter: 'normal', frame: '#111114', shots: [], round: 1, share: null, stk: [], art: null, bg: 'asli', bgImg: null, duo: null, stream: null, facing: 'user', busy: false, url: null };
+  const S = { layout: 'strip', filter: 'normal', frame: '#111114', shots: [], round: 1, share: null, stk: [], timer: 3, gap: 0.9, art: null, bg: 'asli', bgImg: null, duo: null, stream: null, facing: 'user', busy: false, url: null };
 
   /* ---------- filter (sama untuk pratinjau dan hasil) ---------- */
   const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
@@ -252,9 +254,9 @@
     let qrW = 0, qrBelow = 0;
     if (S.share && window.QR) {
       const q = QR(0, 'L'); q.addData((location.origin + '/F/' + S.share.code).toUpperCase(), 'Alphanumeric'); q.make(); // huruf kapital = QR lebih renggang
-      const n = q.getModuleCount(), maxS = Math.round(Math.min(capH * 0.9, L.W * (S.layout === 'strip' ? 0.27 : 0.16)));
+      const n = q.getModuleCount(), maxS = Math.round(Math.min(capH * 0.9, L.W * (L.W < 700 ? 0.27 : 0.16)));
       const cell = Math.max(2, Math.floor(maxS / (n + 6))), pad = cell * 3, size = cell * n + pad * 2; // kotak bulat + zona putih 3 modul
-      const below = S.layout === 'strip'; // strip: QR di tengah bawah tulisan
+      const below = L.W < 700; // strip: QR di tengah bawah tulisan
       const qx = below ? Math.round((L.W - size) / 2) : L.W - size - Math.round(L.W * 0.025), qy = below ? L.H - size - Math.round(capH * 0.05) : L.cap + Math.round((capH - size) / 2);
       octx.fillStyle = '#fff'; octx.fillRect(qx, qy, size, size); octx.fillStyle = '#000';
       for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) octx.fillRect(qx + pad + c * cell, qy + pad + r * cell, cell, cell);
@@ -390,7 +392,7 @@
     $('bShoot').disabled = !camOn || S.busy || done();
     $('bShoot').classList.toggle('busy', S.busy);
     $('shootLbl').textContent = S.busy ? 'Lagi foto…' : done() ? 'Selesai!' : n ? 'Lanjut foto' : 'Mulai foto';
-    $('shootSub').textContent = !camOn && !done() ? 'Nyalakan kamera dulu' : S.busy ? 'Lihat ke kamera ya' : done() ? 'Download hasilnya, atau foto ulang' : (need() - n) + ' pose, hitung mundur 3 detik tiap pose';
+    $('shootSub').textContent = !camOn && !done() ? 'Nyalakan kamera dulu' : S.busy ? 'Lihat ke kamera ya' : done() ? 'Download hasilnya, atau foto ulang' : (need() - n) + ' pose, hitung mundur ' + S.timer + ' detik tiap pose';
     document.querySelectorAll('#cLayout button').forEach((b) => (b.disabled = S.busy));
     renderEdit(); renderDuo();
     const multi = need() > 1;
@@ -431,7 +433,7 @@
     while (S.shots.length < need() && S.stream) {
       const i = S.shots.length;
       $('pose').textContent = 'Pose ' + (i + 1) + ' dari ' + need();
-      for (let k = 3; k >= 1; k--) {
+      for (let k = S.timer; k >= 1; k--) {
         const c = $('count'); c.textContent = k; c.classList.remove('tick'); void c.offsetWidth; c.classList.add('tick');
         beep(k === 1 ? 880 : 660, 0.12, 0.15); dispatchEvent(new CustomEvent('booth3d:count', { detail: k }));
         await wait(1000);
@@ -440,7 +442,7 @@
       const shot = capture(); S.shots.push(shot); afterShot(shot, i); sendBefore(shot.src, i); shutterSound(); dispatchEvent(new CustomEvent('booth3d:flash'));
       const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
       compose(); updateUI();
-      await wait(900);
+      await wait(S.gap * 1000);
     }
     $('pose').textContent = '';
     S.busy = false; compose(); updateUI();
@@ -506,7 +508,7 @@
     S.busy = true; updateUI();
     $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
     $('pose').textContent = 'Foto ' + (i + 1) + ' diulang';
-    for (let k = 3; k >= 1; k--) {
+    for (let k = S.timer; k >= 1; k--) {
       const c = $('count'); c.textContent = k; c.classList.remove('tick'); void c.offsetWidth; c.classList.add('tick');
       beep(k === 1 ? 880 : 660, 0.12, 0.15); dispatchEvent(new CustomEvent('booth3d:count', { detail: k }));
       await wait(1000);
@@ -760,6 +762,11 @@
   }
   chips('cLayout', 'layout', () => { renderArt(); sizeView(); compose(); updateUI(); });
   chips('cFilter', 'filter', compose);
+  chips('cTimer', 'timer', () => { S.timer = +S.timer; try { localStorage.setItem('booth:timer', S.timer); } catch (e) {} updateUI(); });
+  chips('cGap', 'gap', () => { S.gap = +S.gap; try { localStorage.setItem('booth:gap', S.gap); } catch (e) {} });
+  try { const t = +localStorage.getItem('booth:timer'), g = +localStorage.getItem('booth:gap');
+    if ([3, 5, 10].includes(t)) { S.timer = t; pressAll('#cTimer', String(t)); }
+    if ([0.9, 2, 3.5].includes(g)) { S.gap = g; pressAll('#cGap', String(g)); } } catch (e) {}
   chips('cFrame', 'frame', () => { S.art = null; $('cArt').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false')); compose(); });
   $('tCap').addEventListener('input', compose);
   $('tSub').addEventListener('input', compose);

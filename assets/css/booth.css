@@ -137,3 +137,6 @@ h1 span{color:var(--acc)}
 .ev-banner .ev-k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#9A978F)}
 .ev-banner b{font-size:clamp(20px,3vw,30px);font-weight:900;font-stretch:80%;text-transform:uppercase;letter-spacing:-.01em}
 .step.locked{display:none}
+.ic-s4{background:linear-gradient(currentColor,currentColor) 0 25%/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) 0 50%/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) 0 75%/100% 1.5px no-repeat}
+.ic-pol{width:13px;height:15px;background:linear-gradient(currentColor,currentColor) 0 72%/100% 1.5px no-repeat}
+.tset{display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:center;margin-top:12px;font-size:12px;color:var(--mute,#9A978F)}

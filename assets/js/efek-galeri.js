@@ -108,7 +108,7 @@
     if(!events.length){var p=document.createElement('p');p.className='sub';p.textContent='Belum ada event.';L.appendChild(p);return}
     events.forEach(function(ev){
       var d=document.createElement('div');d.className='evc';d.appendChild(qrCanvas(evLink(ev),160));
-      var t=document.createElement('div');var b=document.createElement('b');b.textContent=ev.name;var sm=document.createElement('small');sm.textContent='/e/'+ev.slug+' · '+({strip:'Strip 3',grid:'Grid 4',single:'1 foto'}[ev.layout]||ev.layout)+(ev.lockAll?' · semua dikunci':ev.lock?' · frame dikunci':'');t.appendChild(b);t.appendChild(sm);d.appendChild(t);
+      var t=document.createElement('div');var b=document.createElement('b');b.textContent=ev.name;var sm=document.createElement('small');sm.textContent='/e/'+ev.slug+' · '+({strip:'Strip 3',grid:'Grid 4',single:'1 foto',strip4:'Strip 4',polaroid:'Polaroid'}[ev.layout]||ev.layout)+(ev.lockAll?' · semua dikunci':ev.lock?' · frame dikunci':'');t.appendChild(b);t.appendChild(sm);d.appendChild(t);
       var a=document.createElement('div');a.className='acts';
       function btn(label,fn){var e=document.createElement('button');e.type='button';e.className='btn';e.textContent=label;e.onclick=fn;a.appendChild(e);return e}
       btn('Salin link',function(){navigator.clipboard&&navigator.clipboard.writeText(evLink(ev)).then(function(){msg('Link disalin')})});
