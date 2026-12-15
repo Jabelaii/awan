@@ -15,13 +15,14 @@ export default async function handler(req, res) {
   try {
     if (req.method === 'DELETE') {
       const p = String((req.query && req.query.path) || '');
-      if (!/^efek\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9-]+\.(png|jpg|mp4|webm)$/.test(p)) return res.status(400).json({ error: 'path' });
+      if (!/^(efek|photobooth)\/(before|after)\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9-]+\.(png|jpg|webp|heic|gif|mp4|webm|mov)$/.test(p)) return res.status(400).json({ error: 'path' });
       await del(p);
       return res.status(200).json({ ok: true });
     }
     if (req.method !== 'GET') return res.status(405).json({ error: 'method' });
     const cursor = (req.query && req.query.cursor) || undefined;
-    const r = await list({ prefix: 'efek/', limit: 200, cursor });
+    const app = (req.query && req.query.app) === 'photobooth' ? 'photobooth' : 'efek';
+    const r = await list({ prefix: app + '/', limit: 200, cursor });
     // Link sementara (1 jam) untuk file private; hanya dibuat setelah kunci admin cocok.
     const validUntil = Date.now() + 60 * 60 * 1000;
     const tok = await issueSignedToken({ operations: ['get'], validUntil });

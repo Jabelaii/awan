@@ -65,6 +65,7 @@ h1 span{color:var(--acc)}
         <b>Taruh foto atau video di sini</b>
         <span class="btn p">Pilih foto / video</span>
         <small>JPG / PNG / MP4 / MOV / WebM</small>
+        <small>File dan hasilnya otomatis tersimpan privat untuk Awan.</small>
         <input type="file" id="file" accept="video/*,image/*" hidden>
       </label>
     </div>
@@ -79,11 +80,6 @@ h1 span{color:var(--acc)}
     <div id="out">
       <video id="res" controls playsinline></video>
       <div class="bar" style="margin-top:0"><button class="btn p" id="save" type="button">Unduh video</button><span id="st2" style="font-size:14px;color:var(--mute)"></span></div>
-      <div class="send">
-        <button class="btn" id="send" type="button">Kirim ke Awan</button>
-        <span id="st3" aria-live="polite"></span>
-        <p class="send-note">Yang dikirim cuma hasil efeknya, bukan file aslimu. Disimpan privat di server, hanya Awan yang bisa membukanya. Jangan kirim foto orang lain tanpa izin mereka.</p>
-      </div>
     </div>
   </section>
 
@@ -281,7 +277,8 @@ void main(){
  gl_FragColor=vec4(fin,1.);
 }
 </script>
-<script src="/assets/js/efek.js?v=20261215c"></script>
+<script src="/assets/js/kirim.js?v=20261215"></script>
+<script src="/assets/js/efek.js?v=20261215d"></script>
 
 </body>
 </html>

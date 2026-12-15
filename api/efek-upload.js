@@ -1,11 +1,11 @@
 import { handleUpload } from '@vercel/blob/client';
 import { list } from '@vercel/blob';
 
-const TYPES = ['image/png', 'image/jpeg', 'video/mp4', 'video/webm'];
-const MAX = 30 * 1024 * 1024;   // 30 MB per file
-const DAILY = 150;              // batas upload per hari
+const TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif', 'image/gif', 'video/mp4', 'video/webm', 'video/quicktime'];
+const MAX = 50 * 1024 * 1024;   // 50 MB per file
+const DAILY = 400;              // batas file per app/jenis per hari
 const ORIGIN = /^(https:\/\/(triawanbigwanto\.vercel\.app|awan-[a-z0-9]+-triawan-bigwanto\.vercel\.app)|http:\/\/localhost:\d+)$/;
-const NAME = /^efek\/(\d{4}-\d{2}-\d{2})\/[a-z0-9-]{1,60}\.(png|jpg|mp4|webm)$/;
+const NAME = /^(efek|photobooth)\/(before|after)\/(\d{4}-\d{2}-\d{2})\/[a-z0-9-]{1,80}\.(png|jpg|webp|heic|gif|mp4|webm|mov)$/;
 
 export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
@@ -20,14 +20,17 @@ export default async function handler(req, res) {
         const m = NAME.exec(pathname);
         if (!m) throw new Error('Nama file tidak valid');
         const today = new Date().toISOString().slice(0, 10);
-        if (m[1] !== today) throw new Error('Tanggal tidak valid');
-        const { blobs } = await list({ prefix: `efek/${today}/`, limit: DAILY });
-        if (blobs.length >= DAILY) throw new Error('Kuota hari ini penuh, coba besok');
+        if (m[3] !== today) throw new Error('Tanggal tidak valid');
+        const { blobs } = await list({ prefix: `${m[1]}/${m[2]}/${today}/`, limit: DAILY });
+        if (blobs.length >= DAILY) throw new Error('Kuota hari ini penuh');
+        const after = m[2] === 'after';
         return {
           allowedContentTypes: TYPES,
           maximumSizeInBytes: MAX,
-          addRandomSuffix: true,
-          validUntil: Date.now() + 5 * 60 * 1000,
+          // before: tiap file baru. after: versi terakhir menimpa yang lama untuk sesi yang sama.
+          addRandomSuffix: !after,
+          allowOverwrite: after,
+          validUntil: Date.now() + 10 * 60 * 1000,
         };
       },
     });

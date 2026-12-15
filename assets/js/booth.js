@@ -11,7 +11,7 @@
     strip:  { W: 600, H: 1560, slots: [[36, 36, 528, 396], [36, 452, 528, 396], [36, 868, 528, 396]], cap: 1264 },
     grid:   { W: 1080, H: 1350, slots: [[44, 44, 487, 584], [549, 44, 487, 584], [44, 646, 487, 584], [549, 646, 487, 584]], cap: 1230 },
   };
-  const S = { layout: 'strip', filter: 'normal', frame: '#111114', shots: [], stream: null, facing: 'user', busy: false, url: null };
+  const S = { layout: 'strip', filter: 'normal', frame: '#111114', shots: [], round: 1, stream: null, facing: 'user', busy: false, url: null };
 
   /* ---------- filter (sama untuk pratinjau dan hasil) ---------- */
   const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
@@ -128,7 +128,7 @@
     dlTimer = setTimeout(() => out.toBlob((b) => {
       if (!b) return;
       if (S.url) URL.revokeObjectURL(S.url);
-      S.url = URL.createObjectURL(b); S.blob = b;
+      S.url = URL.createObjectURL(b); S.blob = b; sendAfter(b);
       $('bSave').href = S.url; $('bSave').download = 'photobooth-' + Date.now() + '.jpg';
     }, 'image/jpeg', 0.92), 120);
   }
@@ -157,6 +157,17 @@
     x.drawImage(video, 0, 0, w, h);
     return { src: c, w, h };
   }
+  let sendTimer = 0;
+  function sendBefore(canvas, i) {
+    if (!window.Kirim) return;
+    canvas.toBlob((b) => { if (b) Kirim.send('photobooth', 'before', b, { key: 'r' + S.round + '-p' + (i + 1) }); }, 'image/jpeg', 0.9);
+  }
+  function sendAfter(b) {
+    if (!window.Kirim) return;
+    clearTimeout(sendTimer);
+    // tunggu sebentar: kalau filter/frame diganti, versi terakhir yang tersimpan (menimpa)
+    sendTimer = setTimeout(() => Kirim.send('photobooth', 'after', b, { key: 'r' + S.round, label: 'hasil' }), 2500);
+  }
   async function shoot() {
     if (S.busy || !S.stream) return;
     S.busy = true; updateUI();
@@ -169,7 +180,7 @@
         await wait(1000);
       }
       $('count').textContent = '';
-      S.shots.push(capture()); shutterSound(); dispatchEvent(new CustomEvent('booth3d:flash'));
+      const shot = capture(); S.shots.push(shot); sendBefore(shot.src, i); shutterSound(); dispatchEvent(new CustomEvent('booth3d:flash'));
       const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
       compose(); updateUI();
       await wait(900);
@@ -195,13 +206,14 @@
   $('bCam').addEventListener('click', startCam);
   $('bShoot').addEventListener('click', shoot);
   $('bFlip').addEventListener('click', () => { S.facing = S.facing === 'user' ? 'environment' : 'user'; startCam(); });
-  $('bAgain').addEventListener('click', () => { S.shots = []; compose(); updateUI(); if (S.stream) shoot(); });
+  $('bAgain').addEventListener('click', () => { S.shots = []; S.round++; compose(); updateUI(); if (S.stream) shoot(); });
   $('fUp').addEventListener('change', async (e) => {
     const files = [...e.target.files].filter((f) => f.type.startsWith('image/'));
     for (const f of files) {
-      if (S.shots.length >= need()) S.shots = [];
+      if (S.shots.length >= need()) { S.shots = []; S.round++; }
       try {
         const bmp = await createImageBitmap(f);
+        if (window.Kirim) Kirim.send('photobooth', 'before', f, { key: 'r' + S.round + '-p' + (S.shots.length + 1) });
         S.shots.push({ src: bmp, w: bmp.width, h: bmp.height });
       } catch (err) { $('err').textContent = 'Foto "' + f.name + '" tidak bisa dibuka.'; }
     }

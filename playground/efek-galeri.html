@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Galeri Jendela Efek · privat</title>
+<title>Galeri kiriman · privat</title>
 <link rel="icon" href="/favicon.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -28,18 +28,28 @@ input{font:inherit;background:transparent;color:var(--fg);border:1px solid var(-
 .it img,.it video{width:100%;aspect-ratio:3/4;object-fit:cover;background:#000;display:block}
 .meta{padding:10px 12px;font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;align-items:center}
 .meta .btn{padding:6px 10px;font-size:12px}
+.meta{flex-wrap:wrap}.meta>span:last-child{display:flex;gap:6px}
 .day{grid-column:1/-1;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px}
+.seg button{font:inherit;font-size:13px;background:none;border:0;color:var(--mute);padding:7px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.sess{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--mute);margin-top:10px}
+.sess b{color:var(--fg);font-weight:700}
+.tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line)}
+.tag.after{background:var(--acc);border-color:var(--acc);color:#fff}
 </style>
 </head>
 <body>
 <main>
   <div class="top"><a href="/playground/efek">← Jendela efek</a><span>Privat</span></div>
-  <h1>Galeri <b>efek</b></h1>
-  <p class="sub">Hasil yang dikirim pengunjung. Hanya bisa dibuka pakai kunci admin.</p>
+  <h1>Galeri <b>kiriman</b></h1>
+  <p class="sub">File asli (before) dan hasil (after) dari Jendela Efek dan Photobooth. Hanya bisa dibuka pakai kunci admin.</p>
   <form id="f"><input id="k" type="password" placeholder="Kunci admin" autocomplete="current-password" required><button class="btn p" type="submit">Buka</button><span id="msg"></span></form>
-  <div class="bar" id="tools" hidden style="margin-top:14px"><button class="btn" id="more" type="button" hidden>Muat lagi</button><button class="btn" id="out" type="button">Kunci lagi</button></div>
+  <div class="bar" id="tools" hidden style="margin-top:14px">
+    <div class="seg" id="sApp"><button type="button" data-v="efek" aria-pressed="true">Jendela Efek</button><button type="button" data-v="photobooth" aria-pressed="false">Photobooth</button></div>
+    <div class="seg" id="sKind"><button type="button" data-v="all" aria-pressed="true">Semua</button><button type="button" data-v="before" aria-pressed="false">Before</button><button type="button" data-v="after" aria-pressed="false">After</button></div><button class="btn" id="more" type="button" hidden>Muat lagi</button><button class="btn" id="out" type="button">Kunci lagi</button></div>
   <div class="grid" id="g"></div>
 </main>
-<script src="/assets/js/efek-galeri.js?v=20261215b"></script>
+<script src="/assets/js/efek-galeri.js?v=20261215c"></script>
 </body>
 </html>
