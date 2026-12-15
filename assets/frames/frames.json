@@ -1,9 +1,1237 @@
 {
-  "_cara_pakai": "Taruh PNG frame di folder ini, lalu tambah satu baris di 'frames'. layout: single | strip | grid. text: false kalau tulisan otomatis mau dimatikan. ink: warna tulisan.",
-  "frames": [
-    { "id": "titik-biru", "name": "Titik biru", "layout": "single", "src": "single_titik-biru.png", "text": true, "ink": "#ECEAE4" },
-    { "id": "titik-biru", "name": "Titik biru", "layout": "strip", "src": "strip_titik-biru.png", "text": true, "ink": "#ECEAE4" },
-    { "id": "film", "name": "Film", "layout": "strip", "src": "strip_film.png", "text": true, "ink": "#ECEAE4" },
-    { "id": "titik-biru", "name": "Titik biru", "layout": "grid", "src": "grid_titik-biru.png", "text": true, "ink": "#ECEAE4" }
-  ]
+ "_cara_pakai": "Taruh PNG frame di folder ini, lalu tambah satu baris di 'frames'. layout: single | strip | grid. text: false kalau tulisan otomatis mau dimatikan. ink: warna tulisan.",
+ "frames": [
+  {
+   "id": "single-tiket-pesawat",
+   "name": "Tiket Pesawat",
+   "layout": "single",
+   "src": "single_tiket-pesawat.png",
+   "text": true,
+   "ink": "#1d2a5b"
+  },
+  {
+   "id": "strip-tiket-pesawat",
+   "name": "Tiket Pesawat",
+   "layout": "strip",
+   "src": "strip_tiket-pesawat.png",
+   "text": true,
+   "ink": "#1d2a5b"
+  },
+  {
+   "id": "grid-tiket-pesawat",
+   "name": "Tiket Pesawat",
+   "layout": "grid",
+   "src": "grid_tiket-pesawat.png",
+   "text": true,
+   "ink": "#1d2a5b"
+  },
+  {
+   "id": "single-koran",
+   "name": "Koran",
+   "layout": "single",
+   "src": "single_koran.png",
+   "text": true,
+   "ink": "#1a1a1a"
+  },
+  {
+   "id": "strip-koran",
+   "name": "Koran",
+   "layout": "strip",
+   "src": "strip_koran.png",
+   "text": true,
+   "ink": "#1a1a1a"
+  },
+  {
+   "id": "grid-koran",
+   "name": "Koran",
+   "layout": "grid",
+   "src": "grid_koran.png",
+   "text": true,
+   "ink": "#1a1a1a"
+  },
+  {
+   "id": "single-bioskop",
+   "name": "Bioskop",
+   "layout": "single",
+   "src": "single_bioskop.png",
+   "text": true,
+   "ink": "#6d0f1a"
+  },
+  {
+   "id": "strip-bioskop",
+   "name": "Bioskop",
+   "layout": "strip",
+   "src": "strip_bioskop.png",
+   "text": true,
+   "ink": "#6d0f1a"
+  },
+  {
+   "id": "grid-bioskop",
+   "name": "Bioskop",
+   "layout": "grid",
+   "src": "grid_bioskop.png",
+   "text": true,
+   "ink": "#6d0f1a"
+  },
+  {
+   "id": "single-y2k-biru",
+   "name": "Y2K Biru",
+   "layout": "single",
+   "src": "single_y2k-biru.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "strip-y2k-biru",
+   "name": "Y2K Biru",
+   "layout": "strip",
+   "src": "strip_y2k-biru.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "grid-y2k-biru",
+   "name": "Y2K Biru",
+   "layout": "grid",
+   "src": "grid_y2k-biru.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "single-rockstar",
+   "name": "Rockstar",
+   "layout": "single",
+   "src": "single_rockstar.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "strip-rockstar",
+   "name": "Rockstar",
+   "layout": "strip",
+   "src": "strip_rockstar.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "grid-rockstar",
+   "name": "Rockstar",
+   "layout": "grid",
+   "src": "grid_rockstar.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "single-retro-70an",
+   "name": "Retro 70an",
+   "layout": "single",
+   "src": "single_retro-70an.png",
+   "text": true,
+   "ink": "#7a1420"
+  },
+  {
+   "id": "strip-retro-70an",
+   "name": "Retro 70an",
+   "layout": "strip",
+   "src": "strip_retro-70an.png",
+   "text": true,
+   "ink": "#7a1420"
+  },
+  {
+   "id": "grid-retro-70an",
+   "name": "Retro 70an",
+   "layout": "grid",
+   "src": "grid_retro-70an.png",
+   "text": true,
+   "ink": "#7a1420"
+  },
+  {
+   "id": "single-perangko-hijau",
+   "name": "Perangko Hijau",
+   "layout": "single",
+   "src": "single_perangko-hijau.png",
+   "text": true,
+   "ink": "#1f5c34"
+  },
+  {
+   "id": "strip-perangko-hijau",
+   "name": "Perangko Hijau",
+   "layout": "strip",
+   "src": "strip_perangko-hijau.png",
+   "text": true,
+   "ink": "#1f5c34"
+  },
+  {
+   "id": "grid-perangko-hijau",
+   "name": "Perangko Hijau",
+   "layout": "grid",
+   "src": "grid_perangko-hijau.png",
+   "text": true,
+   "ink": "#1f5c34"
+  },
+  {
+   "id": "single-windows-jadul",
+   "name": "Windows Jadul",
+   "layout": "single",
+   "src": "single_windows-jadul.png",
+   "text": true,
+   "ink": "#000000"
+  },
+  {
+   "id": "strip-windows-jadul",
+   "name": "Windows Jadul",
+   "layout": "strip",
+   "src": "strip_windows-jadul.png",
+   "text": true,
+   "ink": "#000000"
+  },
+  {
+   "id": "grid-windows-jadul",
+   "name": "Windows Jadul",
+   "layout": "grid",
+   "src": "grid_windows-jadul.png",
+   "text": true,
+   "ink": "#000000"
+  },
+  {
+   "id": "single-doodle-kuning",
+   "name": "Doodle Kuning",
+   "layout": "single",
+   "src": "single_doodle-kuning.png",
+   "text": true,
+   "ink": "#1b2a8a"
+  },
+  {
+   "id": "strip-doodle-kuning",
+   "name": "Doodle Kuning",
+   "layout": "strip",
+   "src": "strip_doodle-kuning.png",
+   "text": true,
+   "ink": "#1b2a8a"
+  },
+  {
+   "id": "grid-doodle-kuning",
+   "name": "Doodle Kuning",
+   "layout": "grid",
+   "src": "grid_doodle-kuning.png",
+   "text": true,
+   "ink": "#1b2a8a"
+  },
+  {
+   "id": "single-kpop-warna",
+   "name": "K-Pop Warna",
+   "layout": "single",
+   "src": "single_kpop-warna.png",
+   "text": true,
+   "ink": "#111111"
+  },
+  {
+   "id": "strip-kpop-warna",
+   "name": "K-Pop Warna",
+   "layout": "strip",
+   "src": "strip_kpop-warna.png",
+   "text": true,
+   "ink": "#111111"
+  },
+  {
+   "id": "grid-kpop-warna",
+   "name": "K-Pop Warna",
+   "layout": "grid",
+   "src": "grid_kpop-warna.png",
+   "text": true,
+   "ink": "#111111"
+  },
+  {
+   "id": "single-majalah-biru",
+   "name": "Majalah Biru",
+   "layout": "single",
+   "src": "single_majalah-biru.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "strip-majalah-biru",
+   "name": "Majalah Biru",
+   "layout": "strip",
+   "src": "strip_majalah-biru.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "grid-majalah-biru",
+   "name": "Majalah Biru",
+   "layout": "grid",
+   "src": "grid_majalah-biru.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "single-natal",
+   "name": "Natal",
+   "layout": "single",
+   "src": "single_natal.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "strip-natal",
+   "name": "Natal",
+   "layout": "strip",
+   "src": "strip_natal.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "grid-natal",
+   "name": "Natal",
+   "layout": "grid",
+   "src": "grid_natal.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "single-coquette-pink",
+   "name": "Coquette Pink",
+   "layout": "single",
+   "src": "single_coquette-pink.png",
+   "text": true,
+   "ink": "#c2557a"
+  },
+  {
+   "id": "strip-coquette-pink",
+   "name": "Coquette Pink",
+   "layout": "strip",
+   "src": "strip_coquette-pink.png",
+   "text": true,
+   "ink": "#c2557a"
+  },
+  {
+   "id": "grid-coquette-pink",
+   "name": "Coquette Pink",
+   "layout": "grid",
+   "src": "grid_coquette-pink.png",
+   "text": true,
+   "ink": "#c2557a"
+  },
+  {
+   "id": "single-tahun-baru",
+   "name": "Tahun Baru 2027",
+   "layout": "single",
+   "src": "single_tahun-baru.png",
+   "text": true,
+   "ink": "#e8c46a"
+  },
+  {
+   "id": "strip-tahun-baru",
+   "name": "Tahun Baru 2027",
+   "layout": "strip",
+   "src": "strip_tahun-baru.png",
+   "text": true,
+   "ink": "#e8c46a"
+  },
+  {
+   "id": "grid-tahun-baru",
+   "name": "Tahun Baru 2027",
+   "layout": "grid",
+   "src": "grid_tahun-baru.png",
+   "text": true,
+   "ink": "#e8c46a"
+  },
+  {
+   "id": "single-scrapbook",
+   "name": "Scrapbook",
+   "layout": "single",
+   "src": "single_scrapbook.png",
+   "text": true,
+   "ink": "#3b2a1a"
+  },
+  {
+   "id": "strip-scrapbook",
+   "name": "Scrapbook",
+   "layout": "strip",
+   "src": "strip_scrapbook.png",
+   "text": true,
+   "ink": "#3b2a1a"
+  },
+  {
+   "id": "grid-scrapbook",
+   "name": "Scrapbook",
+   "layout": "grid",
+   "src": "grid_scrapbook.png",
+   "text": true,
+   "ink": "#3b2a1a"
+  },
+  {
+   "id": "single-strawberry-milk",
+   "name": "Strawberry Milk",
+   "layout": "single",
+   "src": "single_strawberry-milk.png",
+   "text": true,
+   "ink": "#d6336c"
+  },
+  {
+   "id": "strip-strawberry-milk",
+   "name": "Strawberry Milk",
+   "layout": "strip",
+   "src": "strip_strawberry-milk.png",
+   "text": true,
+   "ink": "#d6336c"
+  },
+  {
+   "id": "grid-strawberry-milk",
+   "name": "Strawberry Milk",
+   "layout": "grid",
+   "src": "grid_strawberry-milk.png",
+   "text": true,
+   "ink": "#d6336c"
+  },
+  {
+   "id": "single-cherry-gingham",
+   "name": "Cherry Gingham",
+   "layout": "single",
+   "src": "single_cherry-gingham.png",
+   "text": true,
+   "ink": "#b5172f"
+  },
+  {
+   "id": "strip-cherry-gingham",
+   "name": "Cherry Gingham",
+   "layout": "strip",
+   "src": "strip_cherry-gingham.png",
+   "text": true,
+   "ink": "#b5172f"
+  },
+  {
+   "id": "grid-cherry-gingham",
+   "name": "Cherry Gingham",
+   "layout": "grid",
+   "src": "grid_cherry-gingham.png",
+   "text": true,
+   "ink": "#b5172f"
+  },
+  {
+   "id": "single-awan-pastel",
+   "name": "Awan Pastel",
+   "layout": "single",
+   "src": "single_awan-pastel.png",
+   "text": true,
+   "ink": "#7b5ea7"
+  },
+  {
+   "id": "strip-awan-pastel",
+   "name": "Awan Pastel",
+   "layout": "strip",
+   "src": "strip_awan-pastel.png",
+   "text": true,
+   "ink": "#7b5ea7"
+  },
+  {
+   "id": "grid-awan-pastel",
+   "name": "Awan Pastel",
+   "layout": "grid",
+   "src": "grid_awan-pastel.png",
+   "text": true,
+   "ink": "#7b5ea7"
+  },
+  {
+   "id": "single-daisy",
+   "name": "Daisy",
+   "layout": "single",
+   "src": "single_daisy.png",
+   "text": true,
+   "ink": "#5a7d2a"
+  },
+  {
+   "id": "strip-daisy",
+   "name": "Daisy",
+   "layout": "strip",
+   "src": "strip_daisy.png",
+   "text": true,
+   "ink": "#5a7d2a"
+  },
+  {
+   "id": "grid-daisy",
+   "name": "Daisy",
+   "layout": "grid",
+   "src": "grid_daisy.png",
+   "text": true,
+   "ink": "#5a7d2a"
+  },
+  {
+   "id": "single-kupu-kupu",
+   "name": "Kupu Kupu",
+   "layout": "single",
+   "src": "single_kupu-kupu.png",
+   "text": true,
+   "ink": "#6a4c93"
+  },
+  {
+   "id": "strip-kupu-kupu",
+   "name": "Kupu Kupu",
+   "layout": "strip",
+   "src": "strip_kupu-kupu.png",
+   "text": true,
+   "ink": "#6a4c93"
+  },
+  {
+   "id": "grid-kupu-kupu",
+   "name": "Kupu Kupu",
+   "layout": "grid",
+   "src": "grid_kupu-kupu.png",
+   "text": true,
+   "ink": "#6a4c93"
+  },
+  {
+   "id": "single-kelinci-mint",
+   "name": "Kelinci Mint",
+   "layout": "single",
+   "src": "single_kelinci-mint.png",
+   "text": true,
+   "ink": "#3e8e7e"
+  },
+  {
+   "id": "strip-kelinci-mint",
+   "name": "Kelinci Mint",
+   "layout": "strip",
+   "src": "strip_kelinci-mint.png",
+   "text": true,
+   "ink": "#3e8e7e"
+  },
+  {
+   "id": "grid-kelinci-mint",
+   "name": "Kelinci Mint",
+   "layout": "grid",
+   "src": "grid_kelinci-mint.png",
+   "text": true,
+   "ink": "#3e8e7e"
+  },
+  {
+   "id": "single-kucing-meong",
+   "name": "Kucing Meong",
+   "layout": "single",
+   "src": "single_kucing-meong.png",
+   "text": true,
+   "ink": "#b5651d"
+  },
+  {
+   "id": "strip-kucing-meong",
+   "name": "Kucing Meong",
+   "layout": "strip",
+   "src": "strip_kucing-meong.png",
+   "text": true,
+   "ink": "#b5651d"
+  },
+  {
+   "id": "grid-kucing-meong",
+   "name": "Kucing Meong",
+   "layout": "grid",
+   "src": "grid_kucing-meong.png",
+   "text": true,
+   "ink": "#b5651d"
+  },
+  {
+   "id": "single-beruang-coklat",
+   "name": "Beruang Coklat",
+   "layout": "single",
+   "src": "single_beruang-coklat.png",
+   "text": true,
+   "ink": "#7f5539"
+  },
+  {
+   "id": "strip-beruang-coklat",
+   "name": "Beruang Coklat",
+   "layout": "strip",
+   "src": "strip_beruang-coklat.png",
+   "text": true,
+   "ink": "#7f5539"
+  },
+  {
+   "id": "grid-beruang-coklat",
+   "name": "Beruang Coklat",
+   "layout": "grid",
+   "src": "grid_beruang-coklat.png",
+   "text": true,
+   "ink": "#7f5539"
+  },
+  {
+   "id": "single-boba-time",
+   "name": "Boba Time",
+   "layout": "single",
+   "src": "single_boba-time.png",
+   "text": true,
+   "ink": "#6b4226"
+  },
+  {
+   "id": "strip-boba-time",
+   "name": "Boba Time",
+   "layout": "strip",
+   "src": "strip_boba-time.png",
+   "text": true,
+   "ink": "#6b4226"
+  },
+  {
+   "id": "grid-boba-time",
+   "name": "Boba Time",
+   "layout": "grid",
+   "src": "grid_boba-time.png",
+   "text": true,
+   "ink": "#6b4226"
+  },
+  {
+   "id": "single-love-letter",
+   "name": "Love Letter",
+   "layout": "single",
+   "src": "single_love-letter.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "strip-love-letter",
+   "name": "Love Letter",
+   "layout": "strip",
+   "src": "strip_love-letter.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "grid-love-letter",
+   "name": "Love Letter",
+   "layout": "grid",
+   "src": "grid_love-letter.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "single-holo-mermaid",
+   "name": "Holo Mermaid",
+   "layout": "single",
+   "src": "single_holo-mermaid.png",
+   "text": true,
+   "ink": "#5b5f97"
+  },
+  {
+   "id": "strip-holo-mermaid",
+   "name": "Holo Mermaid",
+   "layout": "strip",
+   "src": "strip_holo-mermaid.png",
+   "text": true,
+   "ink": "#5b5f97"
+  },
+  {
+   "id": "grid-holo-mermaid",
+   "name": "Holo Mermaid",
+   "layout": "grid",
+   "src": "grid_holo-mermaid.png",
+   "text": true,
+   "ink": "#5b5f97"
+  },
+  {
+   "id": "single-dessert-party",
+   "name": "Dessert Party",
+   "layout": "single",
+   "src": "single_dessert-party.png",
+   "text": true,
+   "ink": "#e05780"
+  },
+  {
+   "id": "strip-dessert-party",
+   "name": "Dessert Party",
+   "layout": "strip",
+   "src": "strip_dessert-party.png",
+   "text": true,
+   "ink": "#e05780"
+  },
+  {
+   "id": "grid-dessert-party",
+   "name": "Dessert Party",
+   "layout": "grid",
+   "src": "grid_dessert-party.png",
+   "text": true,
+   "ink": "#e05780"
+  },
+  {
+   "id": "single-lavender-lace",
+   "name": "Lavender Lace",
+   "layout": "single",
+   "src": "single_lavender-lace.png",
+   "text": true,
+   "ink": "#7d5ba6"
+  },
+  {
+   "id": "strip-lavender-lace",
+   "name": "Lavender Lace",
+   "layout": "strip",
+   "src": "strip_lavender-lace.png",
+   "text": true,
+   "ink": "#7d5ba6"
+  },
+  {
+   "id": "grid-lavender-lace",
+   "name": "Lavender Lace",
+   "layout": "grid",
+   "src": "grid_lavender-lace.png",
+   "text": true,
+   "ink": "#7d5ba6"
+  },
+  {
+   "id": "single-diary-sticker",
+   "name": "Diary Sticker",
+   "layout": "single",
+   "src": "single_diary-sticker.png",
+   "text": true,
+   "ink": "#3d3d5c"
+  },
+  {
+   "id": "strip-diary-sticker",
+   "name": "Diary Sticker",
+   "layout": "strip",
+   "src": "strip_diary-sticker.png",
+   "text": true,
+   "ink": "#3d3d5c"
+  },
+  {
+   "id": "grid-diary-sticker",
+   "name": "Diary Sticker",
+   "layout": "grid",
+   "src": "grid_diary-sticker.png",
+   "text": true,
+   "ink": "#3d3d5c"
+  },
+  {
+   "id": "single-smiley-flower",
+   "name": "Smiley Flower",
+   "layout": "single",
+   "src": "single_smiley-flower.png",
+   "text": true,
+   "ink": "#e76f51"
+  },
+  {
+   "id": "strip-smiley-flower",
+   "name": "Smiley Flower",
+   "layout": "strip",
+   "src": "strip_smiley-flower.png",
+   "text": true,
+   "ink": "#e76f51"
+  },
+  {
+   "id": "grid-smiley-flower",
+   "name": "Smiley Flower",
+   "layout": "grid",
+   "src": "grid_smiley-flower.png",
+   "text": true,
+   "ink": "#e76f51"
+  },
+  {
+   "id": "single-es-krim",
+   "name": "Es Krim",
+   "layout": "single",
+   "src": "single_es-krim.png",
+   "text": true,
+   "ink": "#2a9d8f"
+  },
+  {
+   "id": "strip-es-krim",
+   "name": "Es Krim",
+   "layout": "strip",
+   "src": "strip_es-krim.png",
+   "text": true,
+   "ink": "#2a9d8f"
+  },
+  {
+   "id": "grid-es-krim",
+   "name": "Es Krim",
+   "layout": "grid",
+   "src": "grid_es-krim.png",
+   "text": true,
+   "ink": "#2a9d8f"
+  },
+  {
+   "id": "single-starry-pink",
+   "name": "Starry Pink",
+   "layout": "single",
+   "src": "single_starry-pink.png",
+   "text": true,
+   "ink": "#ffd6ec"
+  },
+  {
+   "id": "strip-starry-pink",
+   "name": "Starry Pink",
+   "layout": "strip",
+   "src": "strip_starry-pink.png",
+   "text": true,
+   "ink": "#ffd6ec"
+  },
+  {
+   "id": "grid-starry-pink",
+   "name": "Starry Pink",
+   "layout": "grid",
+   "src": "grid_starry-pink.png",
+   "text": true,
+   "ink": "#ffd6ec"
+  },
+  {
+   "id": "single-y2k-pink",
+   "name": "Y2K Pink",
+   "layout": "single",
+   "src": "single_y2k-pink.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "strip-y2k-pink",
+   "name": "Y2K Pink",
+   "layout": "strip",
+   "src": "strip_y2k-pink.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "grid-y2k-pink",
+   "name": "Y2K Pink",
+   "layout": "grid",
+   "src": "grid_y2k-pink.png",
+   "text": true,
+   "ink": "#ffffff"
+  },
+  {
+   "id": "single-ulang-tahun",
+   "name": "Ulang Tahun",
+   "layout": "single",
+   "src": "single_ulang-tahun.png",
+   "text": true,
+   "ink": "#e63973"
+  },
+  {
+   "id": "strip-ulang-tahun",
+   "name": "Ulang Tahun",
+   "layout": "strip",
+   "src": "strip_ulang-tahun.png",
+   "text": true,
+   "ink": "#e63973"
+  },
+  {
+   "id": "grid-ulang-tahun",
+   "name": "Ulang Tahun",
+   "layout": "grid",
+   "src": "grid_ulang-tahun.png",
+   "text": true,
+   "ink": "#e63973"
+  },
+  {
+   "id": "single-wisuda",
+   "name": "Wisuda",
+   "layout": "single",
+   "src": "single_wisuda.png",
+   "text": true,
+   "ink": "#1d2b53"
+  },
+  {
+   "id": "strip-wisuda",
+   "name": "Wisuda",
+   "layout": "strip",
+   "src": "strip_wisuda.png",
+   "text": true,
+   "ink": "#1d2b53"
+  },
+  {
+   "id": "grid-wisuda",
+   "name": "Wisuda",
+   "layout": "grid",
+   "src": "grid_wisuda.png",
+   "text": true,
+   "ink": "#1d2b53"
+  },
+  {
+   "id": "single-tulip",
+   "name": "Tulip",
+   "layout": "single",
+   "src": "single_tulip.png",
+   "text": true,
+   "ink": "#c2416b"
+  },
+  {
+   "id": "strip-tulip",
+   "name": "Tulip",
+   "layout": "strip",
+   "src": "strip_tulip.png",
+   "text": true,
+   "ink": "#c2416b"
+  },
+  {
+   "id": "grid-tulip",
+   "name": "Tulip",
+   "layout": "grid",
+   "src": "grid_tulip.png",
+   "text": true,
+   "ink": "#c2416b"
+  },
+  {
+   "id": "single-sakura",
+   "name": "Sakura",
+   "layout": "single",
+   "src": "single_sakura.png",
+   "text": true,
+   "ink": "#b5476b"
+  },
+  {
+   "id": "strip-sakura",
+   "name": "Sakura",
+   "layout": "strip",
+   "src": "strip_sakura.png",
+   "text": true,
+   "ink": "#b5476b"
+  },
+  {
+   "id": "grid-sakura",
+   "name": "Sakura",
+   "layout": "grid",
+   "src": "grid_sakura.png",
+   "text": true,
+   "ink": "#b5476b"
+  },
+  {
+   "id": "single-pantai",
+   "name": "Pantai",
+   "layout": "single",
+   "src": "single_pantai.png",
+   "text": true,
+   "ink": "#0b6e99"
+  },
+  {
+   "id": "strip-pantai",
+   "name": "Pantai",
+   "layout": "strip",
+   "src": "strip_pantai.png",
+   "text": true,
+   "ink": "#0b6e99"
+  },
+  {
+   "id": "grid-pantai",
+   "name": "Pantai",
+   "layout": "grid",
+   "src": "grid_pantai.png",
+   "text": true,
+   "ink": "#0b6e99"
+  },
+  {
+   "id": "single-pelangi-retro",
+   "name": "Pelangi Retro",
+   "layout": "single",
+   "src": "single_pelangi-retro.png",
+   "text": true,
+   "ink": "#5a189a"
+  },
+  {
+   "id": "strip-pelangi-retro",
+   "name": "Pelangi Retro",
+   "layout": "strip",
+   "src": "strip_pelangi-retro.png",
+   "text": true,
+   "ink": "#5a189a"
+  },
+  {
+   "id": "grid-pelangi-retro",
+   "name": "Pelangi Retro",
+   "layout": "grid",
+   "src": "grid_pelangi-retro.png",
+   "text": true,
+   "ink": "#5a189a"
+  },
+  {
+   "id": "single-matcha",
+   "name": "Matcha",
+   "layout": "single",
+   "src": "single_matcha.png",
+   "text": true,
+   "ink": "#4b5d3a"
+  },
+  {
+   "id": "strip-matcha",
+   "name": "Matcha",
+   "layout": "strip",
+   "src": "strip_matcha.png",
+   "text": true,
+   "ink": "#4b5d3a"
+  },
+  {
+   "id": "grid-matcha",
+   "name": "Matcha",
+   "layout": "grid",
+   "src": "grid_matcha.png",
+   "text": true,
+   "ink": "#4b5d3a"
+  },
+  {
+   "id": "single-leopard-pink",
+   "name": "Leopard Pink",
+   "layout": "single",
+   "src": "single_leopard-pink.png",
+   "text": true,
+   "ink": "#5a2a3a"
+  },
+  {
+   "id": "strip-leopard-pink",
+   "name": "Leopard Pink",
+   "layout": "strip",
+   "src": "strip_leopard-pink.png",
+   "text": true,
+   "ink": "#5a2a3a"
+  },
+  {
+   "id": "grid-leopard-pink",
+   "name": "Leopard Pink",
+   "layout": "grid",
+   "src": "grid_leopard-pink.png",
+   "text": true,
+   "ink": "#5a2a3a"
+  },
+  {
+   "id": "single-checker-pastel",
+   "name": "Checker Pastel",
+   "layout": "single",
+   "src": "single_checker-pastel.png",
+   "text": true,
+   "ink": "#6c4ab6"
+  },
+  {
+   "id": "strip-checker-pastel",
+   "name": "Checker Pastel",
+   "layout": "strip",
+   "src": "strip_checker-pastel.png",
+   "text": true,
+   "ink": "#6c4ab6"
+  },
+  {
+   "id": "grid-checker-pastel",
+   "name": "Checker Pastel",
+   "layout": "grid",
+   "src": "grid_checker-pastel.png",
+   "text": true,
+   "ink": "#6c4ab6"
+  },
+  {
+   "id": "single-alien-lucu",
+   "name": "Alien Lucu",
+   "layout": "single",
+   "src": "single_alien-lucu.png",
+   "text": true,
+   "ink": "#2d3a5f"
+  },
+  {
+   "id": "strip-alien-lucu",
+   "name": "Alien Lucu",
+   "layout": "strip",
+   "src": "strip_alien-lucu.png",
+   "text": true,
+   "ink": "#2d3a5f"
+  },
+  {
+   "id": "grid-alien-lucu",
+   "name": "Alien Lucu",
+   "layout": "grid",
+   "src": "grid_alien-lucu.png",
+   "text": true,
+   "ink": "#2d3a5f"
+  },
+  {
+   "id": "single-mochi",
+   "name": "Mochi",
+   "layout": "single",
+   "src": "single_mochi.png",
+   "text": true,
+   "ink": "#a0587a"
+  },
+  {
+   "id": "strip-mochi",
+   "name": "Mochi",
+   "layout": "strip",
+   "src": "strip_mochi.png",
+   "text": true,
+   "ink": "#a0587a"
+  },
+  {
+   "id": "grid-mochi",
+   "name": "Mochi",
+   "layout": "grid",
+   "src": "grid_mochi.png",
+   "text": true,
+   "ink": "#a0587a"
+  },
+  {
+   "id": "single-wedding-floral",
+   "name": "Wedding Floral",
+   "layout": "single",
+   "src": "single_wedding-floral.png",
+   "text": true,
+   "ink": "#8a6a3b"
+  },
+  {
+   "id": "strip-wedding-floral",
+   "name": "Wedding Floral",
+   "layout": "strip",
+   "src": "strip_wedding-floral.png",
+   "text": true,
+   "ink": "#8a6a3b"
+  },
+  {
+   "id": "grid-wedding-floral",
+   "name": "Wedding Floral",
+   "layout": "grid",
+   "src": "grid_wedding-floral.png",
+   "text": true,
+   "ink": "#8a6a3b"
+  },
+  {
+   "id": "single-lebaran",
+   "name": "Lebaran",
+   "layout": "single",
+   "src": "single_lebaran.png",
+   "text": true,
+   "ink": "#1b5e20"
+  },
+  {
+   "id": "strip-lebaran",
+   "name": "Lebaran",
+   "layout": "strip",
+   "src": "strip_lebaran.png",
+   "text": true,
+   "ink": "#1b5e20"
+  },
+  {
+   "id": "grid-lebaran",
+   "name": "Lebaran",
+   "layout": "grid",
+   "src": "grid_lebaran.png",
+   "text": true,
+   "ink": "#1b5e20"
+  },
+  {
+   "id": "single-imlek",
+   "name": "Imlek",
+   "layout": "single",
+   "src": "single_imlek.png",
+   "text": true,
+   "ink": "#f2c14e"
+  },
+  {
+   "id": "strip-imlek",
+   "name": "Imlek",
+   "layout": "strip",
+   "src": "strip_imlek.png",
+   "text": true,
+   "ink": "#f2c14e"
+  },
+  {
+   "id": "grid-imlek",
+   "name": "Imlek",
+   "layout": "grid",
+   "src": "grid_imlek.png",
+   "text": true,
+   "ink": "#f2c14e"
+  },
+  {
+   "id": "single-lemonade",
+   "name": "Lemonade",
+   "layout": "single",
+   "src": "single_lemonade.png",
+   "text": true,
+   "ink": "#c27c0e"
+  },
+  {
+   "id": "strip-lemonade",
+   "name": "Lemonade",
+   "layout": "strip",
+   "src": "strip_lemonade.png",
+   "text": true,
+   "ink": "#c27c0e"
+  },
+  {
+   "id": "grid-lemonade",
+   "name": "Lemonade",
+   "layout": "grid",
+   "src": "grid_lemonade.png",
+   "text": true,
+   "ink": "#c27c0e"
+  },
+  {
+   "id": "single-bubble-gum",
+   "name": "Bubble Gum",
+   "layout": "single",
+   "src": "single_bubble-gum.png",
+   "text": true,
+   "ink": "#e0457b"
+  },
+  {
+   "id": "strip-bubble-gum",
+   "name": "Bubble Gum",
+   "layout": "strip",
+   "src": "strip_bubble-gum.png",
+   "text": true,
+   "ink": "#e0457b"
+  },
+  {
+   "id": "grid-bubble-gum",
+   "name": "Bubble Gum",
+   "layout": "grid",
+   "src": "grid_bubble-gum.png",
+   "text": true,
+   "ink": "#e0457b"
+  },
+  {
+   "id": "single-jamur-cottage",
+   "name": "Jamur Cottage",
+   "layout": "single",
+   "src": "single_jamur-cottage.png",
+   "text": true,
+   "ink": "#6b4226"
+  },
+  {
+   "id": "strip-jamur-cottage",
+   "name": "Jamur Cottage",
+   "layout": "strip",
+   "src": "strip_jamur-cottage.png",
+   "text": true,
+   "ink": "#6b4226"
+  },
+  {
+   "id": "grid-jamur-cottage",
+   "name": "Jamur Cottage",
+   "layout": "grid",
+   "src": "grid_jamur-cottage.png",
+   "text": true,
+   "ink": "#6b4226"
+  },
+  {
+   "id": "titik-biru",
+   "name": "Titik biru",
+   "layout": "single",
+   "src": "single_titik-biru.png",
+   "text": true,
+   "ink": "#ECEAE4"
+  },
+  {
+   "id": "titik-biru",
+   "name": "Titik biru",
+   "layout": "strip",
+   "src": "strip_titik-biru.png",
+   "text": true,
+   "ink": "#ECEAE4"
+  },
+  {
+   "id": "film",
+   "name": "Film",
+   "layout": "strip",
+   "src": "strip_film.png",
+   "text": true,
+   "ink": "#ECEAE4"
+  },
+  {
+   "id": "titik-biru",
+   "name": "Titik biru",
+   "layout": "grid",
+   "src": "grid_titik-biru.png",
+   "text": true,
+   "ink": "#ECEAE4"
+  }
+ ]
 }

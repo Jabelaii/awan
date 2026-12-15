@@ -114,13 +114,14 @@
     if ('fontStretch' in octx) octx.fontStretch = 'condensed';
     const big = Math.round(Math.min(capH * 0.36, L.W * 0.085));
     let fs = big; octx.font = '900 ' + fs + 'px Archivo, sans-serif';
-    while (cap && octx.measureText(cap.toUpperCase()).width > L.W * 0.86 && fs > 16) { fs -= 2; octx.font = '900 ' + fs + 'px Archivo, sans-serif'; }
+    const tw = L.W * (art ? (art.capW || 0.56) : 0.86);
+    while (cap && octx.measureText(cap.toUpperCase()).width > tw && fs > 16) { fs -= 2; octx.font = '900 ' + fs + 'px Archivo, sans-serif'; }
     const mid = L.cap + capH * (cap && sub ? 0.52 : 0.6);
     if (cap) octx.fillText(cap.toUpperCase(), cx, mid);
     if ('fontStretch' in octx) octx.fontStretch = 'normal';
     octx.globalAlpha = 0.65;
     let ss = Math.max(14, Math.round(big * 0.34)); octx.font = '500 ' + ss + 'px Archivo, sans-serif';
-    while (sub && octx.measureText(sub).width > L.W * 0.9 && ss > 10) { ss -= 1; octx.font = '500 ' + ss + 'px Archivo, sans-serif'; }
+    while (sub && octx.measureText(sub).width > (art ? tw : L.W * 0.9) && ss > 10) { ss -= 1; octx.font = '500 ' + ss + 'px Archivo, sans-serif'; }
     if (sub) octx.fillText(sub, cx, cap ? mid + big * 0.75 : mid);
     octx.globalAlpha = 1;
     refreshDownload();
@@ -210,13 +211,14 @@
     list.forEach((f) => {
       const b = document.createElement('button'); b.type = 'button';
       b.setAttribute('aria-pressed', String(S.art === f));
-      const th = document.createElement('img'); th.src = '/assets/frames/' + f.src; th.alt = ''; th.loading = 'lazy';
-      b.appendChild(th); b.appendChild(document.createTextNode(f.name));
+      const th = document.createElement('img'); th.src = '/assets/frames/thumb/' + f.src.replace(/\.png$/, '.jpg'); th.alt = ''; th.loading = 'lazy'; th.decoding = 'async';
+      const nm = document.createElement('span'); nm.textContent = f.name;
+      b.title = f.name; b.appendChild(th); b.appendChild(nm);
       b.addEventListener('click', () => {
         S.art = f; artImg(f);
         el.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
         $('cFrame').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
-        compose();
+        compose(); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
       });
       el.appendChild(b);
     });
