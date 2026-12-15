@@ -11,7 +11,7 @@
     strip:  { W: 600, H: 1560, slots: [[36, 36, 528, 396], [36, 452, 528, 396], [36, 868, 528, 396]], cap: 1264 },
     grid:   { W: 1080, H: 1350, slots: [[44, 44, 487, 584], [549, 44, 487, 584], [44, 646, 487, 584], [549, 646, 487, 584]], cap: 1230 },
   };
-  const S = { layout: 'strip', filter: 'normal', frame: '#111114', shots: [], round: 1, share: null, art: null, bg: 'asli', bgImg: null, duo: null, stream: null, facing: 'user', busy: false, url: null };
+  const S = { layout: 'strip', filter: 'normal', frame: '#111114', shots: [], round: 1, share: null, stk: [], art: null, bg: 'asli', bgImg: null, duo: null, stream: null, facing: 'user', busy: false, url: null };
 
   /* ---------- filter (sama untuk pratinjau dan hasil) ---------- */
   const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
@@ -103,6 +103,10 @@
         plx.globalCompositeOperation = 'source-in'; drawCover(plx, video, vw, vh, 0, 0, W, H, mir); plx.globalCompositeOperation = 'source-over';
         vctx.drawImage(pl, 0, 0);
       } else drawCover(vctx, video, vw, vh, 0, 0, W, H, mir);
+      if (S.stk.length && window.Faces && Faces.isReady()) {
+        const fc = Faces.live(video), k = Math.max(W / vw, H / vh), dx = (W - vw * k) / 2, dy = (H - vh * k) / 2;
+        Faces.draw(vctx, fc, S.stk, (p) => ({ x: mir ? W - (dx + p.x * k) : dx + p.x * k, y: dy + p.y * k }));
+      }
       applyFilter(vctx, 0, 0, W, H);
     }
     requestAnimationFrame(loop);
@@ -181,6 +185,7 @@
       if (!mine) return placeholder(ctx, x, y, w, h, String(i + 1), dark);
       if (bgOf(mine) !== 'asli' && mine.cut) fillBg(ctx, bgOf(mine), x, y, w, h, mine);
       drawPerson(ctx, mine, x, y, w, h, [x, y, w, h]);
+      drawStk(ctx, mine, x, y, w, h, [x, y, w, h]);
       applyFilter(ctx, x, y, w, h, mine.filter || S.filter);
       return;
     }
@@ -199,7 +204,36 @@
       if (L) drawShot(ctx, Object.assign({}, L, { cut: null }), x, y, hw, h); else placeholder(ctx, x, y, hw, h, S.duo.role === 'a' ? String(i + 1) : 'Teman', dark);
       if (R) drawShot(ctx, Object.assign({}, R, { cut: null }), x + hw, y, hw, h); else placeholder(ctx, x + hw, y, hw, h, S.duo.role === 'b' ? String(i + 1) : 'Teman', dark);
     }
+    if (L) drawStk(ctx, L, x, y, hw, h, shared ? [x, y, w, h] : [x, y, hw, h]);
+    if (R) drawStk(ctx, R, x + hw, y, hw, h, shared ? [x, y, w, h] : [x + hw, y, hw, h]);
     applyFilter(ctx, x, y, w, h, (mine && mine.filter) || S.filter);
+  }
+
+  /* ---------- stiker AR ---------- */
+  function ensureFaces(s) {
+    if (!s || s.faces || s.facesP || !window.Faces) return;
+    s.facesP = Faces.detect(s.src, s.w, s.h).then((f) => { s.faces = f; compose(); })
+      .catch(() => { s.facesP = null; $('stkSt').textContent = 'AI stiker gagal dimuat. Coba lagi.'; });
+  }
+  let stkLoading = false;
+  function useStk() {
+    if (!S.stk.length || !window.Faces) { $('stkSt').textContent = ''; return; }
+    if (!Faces.isReady()) {
+      if (stkLoading) return; stkLoading = true; $('stkSt').textContent = 'Memuat AI stiker (sekali saja)…';
+      Faces.load().then(() => { stkLoading = false; $('stkSt').textContent = ''; allShots().forEach(ensureFaces); compose(); })
+        .catch(() => { stkLoading = false; $('stkSt').textContent = 'AI stiker gagal dimuat. Cek koneksi lalu coba lagi.'; });
+      return;
+    }
+    allShots().forEach(ensureFaces);
+  }
+  // stiker untuk satu foto yang digambar di kotak (rx,ry,rw,rh) dengan zoom/geser yang sama, dipotong ke clip
+  function drawStk(ctx, s, rx, ry, rw, rh, clip) {
+    if (!S.stk.length || !s || !s.faces || !s.faces.length) return;
+    const z = s.zoom || 1, k = Math.max(rw / s.w, rh / s.h) * z, dw = s.w * k, dh = s.h * k;
+    const px = rx + (rw - dw) / 2 + (s.ox || 0) * (dw - rw) / 2, py = ry + (rh - dh) / 2 + (s.oy || 0) * (dh - rh) / 2;
+    ctx.save(); ctx.beginPath(); ctx.rect(clip[0], clip[1], clip[2], clip[3]); ctx.clip();
+    Faces.draw(ctx, s.faces, S.stk, (p) => ({ x: px + p.x * k, y: py + p.y * k }));
+    ctx.restore();
   }
 
   /* ---------- susun hasil ---------- */
@@ -377,6 +411,7 @@
   }
   function afterShot(shot, i) {
     if (bgOf(shot) !== 'asli') { useBg(); if (window.BgSeg && BgSeg.isReady()) ensureCut(shot); }
+    if (S.stk.length) { useStk(); if (window.Faces && Faces.isReady()) ensureFaces(shot); }
     if (S.duo) duoUpload(shot, i);
   }
   let sendTimer = 0;
@@ -519,6 +554,27 @@
     try { S.bgImg = await createImageBitmap(f); renderBg(); setBg('upload'); } catch (err) { $('bgSt').textContent = 'Gambar background tidak bisa dibuka.'; }
   });
   $('sSlotBg') && $('sSlotBg').addEventListener('change', () => { if (sel < 0) return; S.shots[sel].bg = $('sSlotBg').value || null; useBg(); compose(); });
+
+  /* ---------- pilihan stiker ---------- */
+  function renderStk() {
+    const el = $('cStk'); el.textContent = '';
+    if (!window.Faces) return;
+    Faces.list.forEach((it) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'bgc'; b.dataset.v = it.key; b.title = it.name;
+      b.setAttribute('aria-pressed', String(S.stk.includes(it.key)));
+      const c = Faces.icon(it.key, 54, 72); const sp = document.createElement('span'); sp.textContent = it.name;
+      b.appendChild(c); b.appendChild(sp); el.appendChild(b);
+    });
+  }
+  $('cStk').addEventListener('click', (e) => {
+    const b = e.target.closest('.bgc'); if (!b) return;
+    const k = b.dataset.v, i = S.stk.indexOf(k);
+    if (i > -1) S.stk.splice(i, 1); else S.stk.push(k);
+    b.setAttribute('aria-pressed', String(i < 0));
+    $('bStkOff').hidden = !S.stk.length;
+    useStk(); compose();
+  });
+  $('bStkOff').addEventListener('click', () => { S.stk = []; renderStk(); $('bStkOff').hidden = true; useStk(); compose(); });
 
   /* ---------- foto berdua lewat link ---------- */
   const DUO_RE = /^[a-z0-9]{10}$/;
@@ -740,6 +796,6 @@
 
   (() => { const d = new Date(); $('tSub').value = [d.getDate(), d.getMonth() + 1, d.getFullYear()].map((v) => String(v).padStart(2, '0')).join('.') + '  ·  triawanbigwanto.vercel.app'; })();
   try { if (localStorage.getItem('booth:qr') === '1') { $('qrOn').checked = true; S.share = { code: shareCode(), meta: false }; } } catch (e) {}
-  renderBg(); sizeView(); compose(); updateUI(); loop(); duoInit();
+  renderBg(); renderStk(); sizeView(); compose(); updateUI(); loop(); duoInit();
   if (document.fonts && document.fonts.load) document.fonts.load('900 60px Archivo').then(compose).catch(() => {});
 })();
