@@ -156,7 +156,7 @@ $('rec').onclick=async()=>{
     await new Promise(r=>vid.addEventListener('ended',r,{once:true}));}
     mr.stop();await done;
     const mt=(mr.mimeType||type||'video/webm').split(';')[0];S.blob=new Blob(chunks,{type:mt});S.ext=mt.includes('mp4')?'mp4':'webm';
-    $('res').src=URL.createObjectURL(S.blob);showPreview($('res').src,false);
+    $('res').src=URL.createObjectURL(S.blob);showPreview($('res').src,false);S.last={blob:S.blob,ext:S.ext};sendReset();
     $('st').textContent='Selesai';$('st2').textContent=`${(S.blob.size/1e6).toFixed(1)} MB · .${S.ext}`+(S.ext==='webm'?' (ubah ke MP4 kalau IG menolak)':'');
   }catch(err){$('st').textContent='Gagal merekam: '+err.message}
   if(!IMG){vid.muted=true;vid.loop=true;vid.play().catch(()=>{});$('play').disabled=false;$('play').textContent='Jeda'}S.rec=false;$('rec').disabled=false;showBox();
@@ -176,11 +176,28 @@ async function saveBlob(b,fn,msg){
 }
 $('save').onclick=()=>{if(!S.blob)return;saveBlob(S.blob,`${S.name||'video'}-${S.style}.${S.ext}`,t=>$('st2').textContent=t)};
 $('png').onclick=()=>{$('png').disabled=true;cv.toBlob(b=>{$('png').disabled=false;if(!b){$('st').textContent='Gagal membuat gambar.';return}
-  saveBlob(b,`${S.name||'foto'}-${S.style}.png`,t=>{$('st').textContent=t;$('st2').textContent=t})},'image/png')};
+  S.last={blob:b,ext:'png'};sendReset();showPreview(URL.createObjectURL(b),true);saveBlob(b,`${S.name||'foto'}-${S.style}.png`,t=>{$('st').textContent=t;$('st2').textContent=t})},'image/png')};
 const AI=[['Surrealism','surrealist painting, dreamlike impossible scene, melting objects, Dalí and Magritte inspired'],['Pop surrealism','pop surrealism / lowbrow art, glossy candy colors, big expressive eyes, whimsical details'],['Memphis design','Memphis design 80s style, bold geometric shapes, squiggles, confetti patterns, flat pastel and primary colors'],['Isometric illustration','clean isometric illustration, 30 degree angle, flat colors, tiny detailed diorama'],['3D clay art','3D claymation style, soft plasticine material, rounded shapes, studio lighting'],['Voxel art','voxel art, made of small 3D cubes, Minecraft-like, isometric lighting'],['Retro futurism','retro futurism, 1960s space age vision of the future, chrome, atomic shapes, warm film grain'],['Gothic illustration','gothic illustration, ornate dark frame, skulls and roses, red and black ink, tarot card style'],['Dark fantasy','dark fantasy digital painting, moody dramatic lighting, mist, epic atmosphere'],['Dreamcore','dreamcore aesthetic, soft hazy surreal nostalgia, pastel sky, liminal space, eerie calm'],['Vaporwave collage','vaporwave collage, greek statue, palm trees, windows 95 UI, pink and cyan gradient, glitch'],['Paper collage','handmade paper collage, torn paper edges, cut-out magazine textures, layered shadows'],['Neon cyberpunk','neon cyberpunk, rainy city at night, magenta and cyan neon signs, cinematic'],['Stained glass','stained glass window artwork, bold black leading lines, glowing jewel colors']];
 $('aiList').innerHTML=AI.map(([n],i)=>`<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;border-top:1px solid var(--line);padding-top:6px"><span style="font-size:14px">${n}</span><button class="btn" style="min-height:36px;padding:0 12px;font-size:13px" type="button" data-i="${i}">Salin prompt</button></div>`).join('');
 $('aiList').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const[n,p]=AI[+b.dataset.i];
   const txt=`Ubah foto yang saya lampirkan menjadi gaya ${n}: ${p}. Pertahankan wajah, pose, dan komposisi orang di foto agar tetap mirip saya. Rasio 4:5, resolusi tinggi, tanpa teks atau watermark.`;
   try{await navigator.clipboard.writeText(txt);b.textContent='Tersalin ✓'}catch(_){b.textContent='Gagal menyalin'}setTimeout(()=>b.textContent='Salin prompt',1600)});
+
+let blobLib=null;
+function loadBlobLib(){if(blobLib)return blobLib;blobLib=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='/assets/js/blob-up.js?v=20261215';sc.onload=()=>window.BlobUp?ok(window.BlobUp):no(new Error('lib'));sc.onerror=()=>{blobLib=null;no(new Error('Gagal memuat'))};document.head.appendChild(sc)});return blobLib}
+function sendReset(){const b=$('send');if(!b)return;b.disabled=false;b.textContent='Kirim ke Awan';$('st3').textContent=''}
+function slug(t){return String(t||'hasil').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40)||'hasil'}
+if($('send'))$('send').onclick=async()=>{
+  const L=S.last;if(!L||!L.blob)return;const b=$('send'),st=$('st3');
+  if(L.blob.size>30*1024*1024){st.textContent='File terlalu besar (maks 30 MB). Coba video yang lebih pendek.';return}
+  b.disabled=true;st.textContent='Mengirim…';
+  try{
+    const lib=await loadBlobLib();
+    const day=new Date().toISOString().slice(0,10);
+    const name=`efek/${day}/${slug(S.style)}-${slug(S.name)}.${L.ext}`;
+    await lib.upload(name,L.blob,{access:'public',handleUploadUrl:'/api/efek-upload',contentType:L.blob.type||(L.ext==='png'?'image/png':'video/'+L.ext),onUploadProgress:e=>{st.textContent=`Mengirim… ${Math.round(e.percentage)}%`}});
+    st.textContent='Terkirim. Makasih!';b.textContent='Terkirim';
+  }catch(e){b.disabled=false;const m=String(e&&e.message||e);st.textContent=/kuota/i.test(m)?'Kuota hari ini penuh, coba lagi besok.':'Gagal mengirim. Coba lagi nanti.';console.warn('upload',m)}
+};
 sync();
 }

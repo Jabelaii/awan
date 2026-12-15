@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Galeri Jendela Efek · privat</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0B0C;--fg:#ECEAE4;--mute:#9A978F;--line:rgba(236,234,228,.14);--acc:#4D7CFF}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Archivo,system-ui,sans-serif}
+main{max-width:1400px;margin:0 auto;padding:28px 20px 60px}
+a{color:var(--fg)}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+h1{font-weight:900;text-transform:uppercase;font-size:clamp(36px,6vw,72px);line-height:.95;margin:28px 0 8px;letter-spacing:-.02em}
+h1 b{color:var(--acc);font-weight:900}
+.sub{color:var(--mute);margin:0 0 24px}
+form,.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input{font:inherit;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:10px 16px;min-width:260px}
+.btn{font:inherit;font-size:14px;cursor:pointer;border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:10px 16px}
+.btn.p{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+#msg{color:var(--mute);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:14px;margin-top:24px}
+.it{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#141416;display:flex;flex-direction:column}
+.it img,.it video{width:100%;aspect-ratio:3/4;object-fit:cover;background:#000;display:block}
+.meta{padding:10px 12px;font-size:12px;color:var(--mute);display:flex;justify-content:space-between;gap:8px;align-items:center}
+.meta .btn{padding:6px 10px;font-size:12px}
+.day{grid-column:1/-1;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);border-top:1px solid var(--line);padding-top:14px;margin-top:6px}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="/playground/efek">← Jendela efek</a><span>Privat</span></div>
+  <h1>Galeri <b>efek</b></h1>
+  <p class="sub">Hasil yang dikirim pengunjung. Hanya bisa dibuka pakai kunci admin.</p>
+  <form id="f"><input id="k" type="password" placeholder="Kunci admin" autocomplete="current-password" required><button class="btn p" type="submit">Buka</button><span id="msg"></span></form>
+  <div class="bar" id="tools" hidden style="margin-top:14px"><button class="btn" id="more" type="button" hidden>Muat lagi</button><button class="btn" id="out" type="button">Kunci lagi</button></div>
+  <div class="grid" id="g"></div>
+</main>
+<script src="/assets/js/efek-galeri.js?v=20261215"></script>
+</body>
+</html>

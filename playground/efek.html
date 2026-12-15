@@ -20,6 +20,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system
 button,input,select{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.send{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-top:14px;padding-top:14px;border-top:1px solid rgba(236,234,228,.12)}.send span{font-size:14px;color:var(--mute)}.send-note{flex-basis:100%;margin:0;font-size:13px;line-height:1.5;color:var(--mute);max-width:60ch}
 </style>
 </head>
 <body>
@@ -78,6 +79,11 @@ h1 span{color:var(--acc)}
     <div id="out">
       <video id="res" controls playsinline></video>
       <div class="bar" style="margin-top:0"><button class="btn p" id="save" type="button">Unduh video</button><span id="st2" style="font-size:14px;color:var(--mute)"></span></div>
+      <div class="send">
+        <button class="btn" id="send" type="button">Kirim ke Awan</button>
+        <span id="st3" aria-live="polite"></span>
+        <p class="send-note">Yang dikirim cuma hasil efeknya, bukan file aslimu. Disimpan di server dan hanya Awan yang bisa melihatnya. Jangan kirim foto orang lain tanpa izin mereka.</p>
+      </div>
     </div>
   </section>
 
@@ -275,7 +281,7 @@ void main(){
  gl_FragColor=vec4(fin,1.);
 }
 </script>
-<script src="/assets/js/efek.js?v=20261215"></script>
+<script src="/assets/js/efek.js?v=20261215b"></script>
 
 </body>
 </html>
