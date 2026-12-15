@@ -13,7 +13,7 @@
     strip4: { W: 600, H: 1960, slots: [[36, 36, 528, 396], [36, 448, 528, 396], [36, 860, 528, 396], [36, 1272, 528, 396]], cap: 1680 },
     polaroid: { W: 1080, H: 1300, slots: [[60, 60, 960, 960]], cap: 1040 },
   };
-  const S = { layout: 'strip', filter: 'normal', frame: '#111114', shots: [], round: 1, share: null, stk: [], timer: 3, gap: 0.9, art: null, bg: 'asli', bgImg: null, duo: null, stream: null, facing: 'user', busy: false, url: null };
+  const S = { layout: 'strip', filter: 'normal', frame: '#111114', shots: [], round: 1, share: null, stk: [], timer: 3, gap: 0.9, ov: [], art: null, bg: 'asli', bgImg: null, duo: null, stream: null, facing: 'user', busy: false, url: null };
 
   /* ---------- filter (sama untuk pratinjau dan hasil) ---------- */
   const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
@@ -276,6 +276,7 @@
     while (sub && octx.measureText(sub).width > (art || qrW ? tw : L.W * 0.9) && ss > 10) { ss -= 1; octx.font = '500 ' + ss + 'px Archivo, sans-serif'; }
     if (sub) octx.fillText(sub, cx, cap ? mid + big * 0.75 : mid);
     octx.globalAlpha = 1;
+    drawOverlays(octx);
     refreshDownload();
   }
   /* ---------- QR download ---------- */
@@ -395,6 +396,7 @@
     $('shootSub').textContent = !camOn && !done() ? 'Nyalakan kamera dulu' : S.busy ? 'Lihat ke kamera ya' : done() ? 'Download hasilnya, atau foto ulang' : (need() - n) + ' pose, hitung mundur ' + S.timer + ' detik tiap pose';
     document.querySelectorAll('#cLayout button').forEach((b) => (b.disabled = S.busy));
     renderEdit(); renderDuo();
+    $('ovs').hidden = !S.shots.filter(Boolean).length;
     const multi = need() > 1;
     $('vTab').hidden = !multi || !done(); $('bGif').hidden = !multi || !done(); $('bVid').hidden = !multi || !done() || !window.MediaRecorder;
     if ((!multi || !done()) && view2 === 'gif') setView('strip');
@@ -484,8 +486,73 @@
     const px = (e.clientX - r.left) / r.width * L.W, py = (e.clientY - r.top) / r.height * L.H;
     return L.slots.findIndex(([x, y, w, h]) => px >= x && px <= x + w && py >= y && py <= y + h);
   }
+  /* ---------- stiker emoji & teks bebas ---------- */
+  let ovSel = -1;
+  const OV_FONT = (o) => (o.t === 'text' ? '900 ' : '400 ') + Math.round(o.size) + 'px ' + (o.t === 'text' ? 'Archivo, sans-serif' : '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif');
+  function ovBox(o) {
+    octx.save(); octx.font = OV_FONT(o); const w = octx.measureText(o.text).width; octx.restore();
+    return { w: Math.max(w, o.size * 0.6), h: o.size * 1.05 };
+  }
+  function drawOverlays(ctx) {
+    S.ov.forEach((o) => {
+      ctx.save(); ctx.translate(o.x, o.y); ctx.rotate(o.rot * Math.PI / 180);
+      ctx.font = OV_FONT(o); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if ('fontStretch' in ctx) ctx.fontStretch = o.t === 'text' ? 'condensed' : 'normal';
+      if (o.t === 'text') {
+        if (o.outline) { ctx.lineJoin = 'round'; ctx.lineWidth = Math.max(3, o.size * 0.14); ctx.strokeStyle = o.color === '#111114' ? '#FFFFFF' : '#111114'; ctx.strokeText(o.text, 0, 0); }
+        ctx.fillStyle = o.color;
+      }
+      ctx.fillText(o.text, 0, 0);
+      ctx.restore();
+    });
+  }
+  function ovAt(e) {
+    const r = out.getBoundingClientRect(), L = LAYOUTS[S.layout];
+    const px = (e.clientX - r.left) / r.width * L.W, py = (e.clientY - r.top) / r.height * L.H;
+    for (let i = S.ov.length - 1; i >= 0; i--) {
+      const o = S.ov[i], b = ovBox(o), a = -o.rot * Math.PI / 180, dx = px - o.x, dy = py - o.y;
+      const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
+      if (Math.abs(lx) <= b.w / 2 + 10 && Math.abs(ly) <= b.h / 2 + 10) return { i, px, py };
+    }
+    return { i: -1, px, py };
+  }
+  function renderOv() {
+    const o = S.ov[ovSel]; $('ovCtl').hidden = !o;
+    $('ovHi').hidden = !o;
+    if (!o) return;
+    $('ovText').hidden = o.t !== 'text'; $('ovTextL').hidden = o.t !== 'text'; $('ovColors').hidden = o.t !== 'text'; $('ovOutL').hidden = o.t !== 'text';
+    if (o.t === 'text') { $('ovText').value = o.text; $('ovOut').checked = !!o.outline; pressAll('#ovColors', o.color); }
+    $('ovSize').value = o.size; $('ovRot').value = o.rot;
+    const L = LAYOUTS[S.layout], b = ovBox(o), hi = $('ovHi');
+    Object.assign(hi.style, { left: (o.x - b.w / 2 - 8) / L.W * 100 + '%', top: (o.y - b.h / 2 - 8) / L.H * 100 + '%', width: (b.w + 16) / L.W * 100 + '%', height: (b.h + 16) / L.H * 100 + '%', transform: 'rotate(' + o.rot + 'deg)' });
+  }
+  function addOv(o) {
+    const L = LAYOUTS[S.layout];
+    S.ov.push(Object.assign({ x: L.W / 2, y: L.H * 0.42, rot: o.t === 'text' ? -6 : 0, size: Math.round(L.W * (o.t === 'text' ? 0.09 : 0.14)), color: '#FFFFFF', outline: true }, o));
+    ovSel = S.ov.length - 1; sel = -1; renderEdit(); renderOv(); compose();
+  }
+  const EMOJI = ['❤️', '😍', '🥳', '😎', '✨', '⭐', '🎉', '🎂', '🌸', '🌈', '🔥', '💯', '👑', '🦋', '🍓', '📸', '😂', '🤍', '💙', '🎓'];
+  (() => { const el = $('ovEmoji'); EMOJI.forEach((e) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = e; b.dataset.e = e; el.appendChild(b); }); })();
+  $('ovEmoji').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { addOv({ t: 'emoji', text: b.dataset.e }); $('ovEmoji').hidden = true; } });
+  $('bAddEmoji').addEventListener('click', () => { $('ovEmoji').hidden = !$('ovEmoji').hidden; });
+  $('bAddText').addEventListener('click', () => { addOv({ t: 'text', text: 'Teks kamu' }); $('ovText').focus(); $('ovText').select(); });
+  $('ovText').addEventListener('input', () => { const o = S.ov[ovSel]; if (o) { o.text = $('ovText').value.slice(0, 40) || ' '; compose(); renderOv(); } });
+  $('ovSize').addEventListener('input', () => { const o = S.ov[ovSel]; if (o) { o.size = +$('ovSize').value; compose(); renderOv(); } });
+  $('ovRot').addEventListener('input', () => { const o = S.ov[ovSel]; if (o) { o.rot = +$('ovRot').value; compose(); renderOv(); } });
+  $('ovOut').addEventListener('change', () => { const o = S.ov[ovSel]; if (o) { o.outline = $('ovOut').checked; compose(); } });
+  $('ovColors').addEventListener('click', (e) => { const b = e.target.closest('button'); const o = S.ov[ovSel]; if (b && o) { o.color = b.dataset.v; pressAll('#ovColors', o.color); compose(); } });
+  $('bOvDel').addEventListener('click', () => { if (ovSel > -1) { S.ov.splice(ovSel, 1); ovSel = -1; renderOv(); compose(); } });
+  $('bOvDone').addEventListener('click', () => { ovSel = -1; renderOv(); });
+
   let drag = null;
   out.addEventListener('pointerdown', (e) => {
+    const hit = ovAt(e);
+    if (hit.i > -1) {
+      ovSel = hit.i; sel = -1; renderEdit(); renderOv();
+      const o = S.ov[hit.i]; drag = { id: e.pointerId, ov: true, dx: o.x - hit.px, dy: o.y - hit.py };
+      out.setPointerCapture(e.pointerId); e.preventDefault(); return;
+    }
+    if (ovSel > -1) { ovSel = -1; renderOv(); }
     const i = slotAt(e); if (i < 0 || !S.shots[i]) return;
     if (i !== sel) { pick(i); return; }
     const r = out.getBoundingClientRect(), L = LAYOUTS[S.layout], [, , w, h] = myRect(i), s = S.shots[i];
@@ -494,6 +561,11 @@
     out.setPointerCapture(e.pointerId); e.preventDefault();
   });
   out.addEventListener('pointermove', (e) => {
+    if (drag && drag.ov && e.pointerId === drag.id) {
+      const r = out.getBoundingClientRect(), L = LAYOUTS[S.layout], o = S.ov[ovSel]; if (!o) return;
+      o.x = Math.max(0, Math.min(L.W, (e.clientX - r.left) / r.width * L.W + drag.dx)); o.y = Math.max(0, Math.min(L.H, (e.clientY - r.top) / r.height * L.H + drag.dy));
+      compose(); renderOv(); return;
+    }
     if (!drag || e.pointerId !== drag.id || sel < 0) return;
     const s = S.shots[sel], c = (v) => Math.max(-1, Math.min(1, v));
     s.ox = drag.sx > 0.5 ? c(drag.ox + (e.clientX - drag.x) / drag.sx) : 0;
@@ -760,7 +832,7 @@
       S[key] = b.dataset.v; after && after();
     });
   }
-  chips('cLayout', 'layout', () => { renderArt(); sizeView(); compose(); updateUI(); });
+  chips('cLayout', 'layout', () => { S.ov = []; ovSel = -1; renderOv(); renderArt(); sizeView(); compose(); updateUI(); });
   chips('cFilter', 'filter', compose);
   chips('cTimer', 'timer', () => { S.timer = +S.timer; try { localStorage.setItem('booth:timer', S.timer); } catch (e) {} updateUI(); });
   chips('cGap', 'gap', () => { S.gap = +S.gap; try { localStorage.setItem('booth:gap', S.gap); } catch (e) {} });
