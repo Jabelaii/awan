@@ -24,10 +24,19 @@
       const sr = 0.393 * r + 0.769 * g + 0.189 * b, sg = 0.349 * r + 0.686 * g + 0.168 * b, sb = 0.272 * r + 0.534 * g + 0.131 * b;
       return [clamp((r * 0.55 + sr * 0.45) * 0.88 + 22), clamp((g * 0.55 + sg * 0.45) * 0.88 + 18), clamp((b * 0.55 + sb * 0.45) * 0.85 + 20)];
     },
+    sepia: (r, g, b) => [clamp(0.393 * r + 0.769 * g + 0.189 * b), clamp(0.349 * r + 0.686 * g + 0.168 * b), clamp(0.272 * r + 0.534 * g + 0.131 * b)],
+    fade: (r, g, b) => { const l = 0.299 * r + 0.587 * g + 0.114 * b; return [clamp((l + (r - l) * 0.7) * 0.78 + 46), clamp((l + (g - l) * 0.7) * 0.78 + 44), clamp((l + (b - l) * 0.7) * 0.78 + 50)]; },
+    film: (r, g, b) => {
+      const c = (v) => { const t = v / 255; return 255 * (t * t * (3 - 2 * t)); }; // kurva S
+      return [clamp(c(r) * 0.94 + 14), clamp(c(g) * 0.92 + 16), clamp(c(b) * 0.84 + 12)];
+    },
+    noir: (r, g, b) => { const l = 0.299 * r + 0.587 * g + 0.114 * b, t = l / 255, v = clamp(255 * (t * t * (3 - 2 * t)) * 1.08 - 6); return [v, v, v]; },
+    pink: (r, g, b) => [clamp(r * 1.02 + 26), clamp(g * 0.94 + 10), clamp(b * 1.0 + 24)],
+    teal: (r, g, b) => { const l = (0.299 * r + 0.587 * g + 0.114 * b) / 255; return [clamp(r * 1.04 + (l - 0.5) * 34), clamp(g * 1.0 + 2), clamp(b * 1.0 - (l - 0.5) * 46)]; },
     pop: (r, g, b) => { const l = 0.299 * r + 0.587 * g + 0.114 * b; return [clamp(((l + (r - l) * 1.4) - 128) * 1.12 + 128), clamp(((l + (g - l) * 1.4) - 128) * 1.12 + 128), clamp(((l + (b - l) * 1.4) - 128) * 1.12 + 128)]; },
   };
-  function applyFilter(ctx, x, y, w, h) {
-    const f = FILTERS[S.filter]; if (!f) return;
+  function applyFilter(ctx, x, y, w, h, key) {
+    const f = FILTERS[key || S.filter]; if (!f) return;
     const img = ctx.getImageData(x, y, w, h), d = img.data;
     for (let i = 0; i < d.length; i += 4) { const o = f(d[i], d[i + 1], d[i + 2]); d[i] = o[0]; d[i + 1] = o[1]; d[i + 2] = o[2]; }
     ctx.putImageData(img, x, y);
@@ -37,6 +46,15 @@
     ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
     if (mirror) { ctx.translate(x * 2 + w, 0); ctx.scale(-1, 1); }
     ctx.drawImage(src, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+    ctx.restore();
+  }
+
+  // foto di slot: cover + zoom + geser (ox/oy -1..1)
+  function drawShot(ctx, s, x, y, w, h) {
+    const z = s.zoom || 1, k = Math.max(w / s.w, h / s.h) * z, dw = s.w * k, dh = s.h * k;
+    const px = x + (w - dw) / 2 + (s.ox || 0) * (dw - w) / 2, py = y + (h - dh) / 2 + (s.oy || 0) * (dh - h) / 2;
+    ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+    ctx.drawImage(s.src, px, py, dw, dh);
     ctx.restore();
   }
 
@@ -98,7 +116,7 @@
     const art = S.art, dark = lum(S.frame) < 0.55, ink = art && art.ink ? art.ink : dark ? '#ECEAE4' : '#111114';
     L.slots.forEach(([x, y, w, h], i) => {
       const s = S.shots[i];
-      if (s) { drawCover(octx, s.src, s.w, s.h, x, y, w, h, false); applyFilter(octx, x, y, w, h); }
+      if (s) { drawShot(octx, s, x, y, w, h); applyFilter(octx, x, y, w, h, s.filter || S.filter); }
       else {
         octx.fillStyle = dark ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.08)'; octx.fillRect(x, y, w, h);
         octx.fillStyle = dark ? 'rgba(255,255,255,.28)' : 'rgba(0,0,0,.3)';
@@ -150,6 +168,8 @@
     $('shootLbl').textContent = S.busy ? 'Lagi foto…' : done() ? 'Selesai!' : n ? 'Lanjut foto' : 'Mulai foto';
     $('shootSub').textContent = !camOn && !done() ? 'Nyalakan kamera dulu' : S.busy ? 'Lihat ke kamera ya' : done() ? 'Download hasilnya, atau foto ulang' : (need() - n) + ' pose, hitung mundur 3 detik tiap pose';
     document.querySelectorAll('#cLayout button').forEach((b) => (b.disabled = S.busy));
+    renderEdit();
+    $('bRetake').disabled = S.busy;
   }
 
   /* ---------- foto ---------- */
@@ -163,9 +183,9 @@
     return { src: c, w, h };
   }
   let sendTimer = 0;
-  function sendBefore(canvas, i) {
+  function sendBefore(canvas, i, tag) {
     if (!window.Kirim) return;
-    canvas.toBlob((b) => { if (b) Kirim.send('photobooth', 'before', b, { key: 'r' + S.round + '-p' + (i + 1) }); }, 'image/jpeg', 0.9);
+    canvas.toBlob((b) => { if (b) Kirim.send('photobooth', 'before', b, { key: 'r' + S.round + '-p' + (i + 1), label: tag || '' }); }, 'image/jpeg', 0.9);
   }
   function sendAfter(b) {
     if (!window.Kirim) return;
@@ -193,6 +213,75 @@
     $('pose').textContent = '';
     S.busy = false; compose(); updateUI();
     if (done() && innerWidth <= 900) $('out').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /* ---------- edit per foto ---------- */
+  let sel = -1; // -1 = semua
+  const FNAMES = { normal: 'Normal' };
+  document.querySelectorAll('#cFilter button').forEach((b) => (FNAMES[b.dataset.v] = b.textContent));
+  function renderEdit() {
+    const L = LAYOUTS[S.layout], n = L.slots.length, has = S.shots.filter(Boolean).length > 0;
+    $('edit').hidden = !has || n < 2;
+    if (sel >= n || (sel >= 0 && !S.shots[sel])) sel = -1;
+    const el = $('cSlot'); el.textContent = '';
+    const mk = (v, label) => { const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = label; b.setAttribute('aria-pressed', String(sel === v)); b.disabled = v >= 0 && !S.shots[v]; el.appendChild(b); };
+    mk(-1, 'Semua'); for (let i = 0; i < n; i++) mk(i, 'Foto ' + (i + 1));
+    const sh = sel >= 0 ? S.shots[sel] : null;
+    $('slotCtl').hidden = !sh;
+    if (sh) {
+      $('rZoom').value = sh.zoom || 1;
+      const fe = $('cSlotF'); fe.textContent = '';
+      [['', 'Ikut semua']].concat(Object.keys(FNAMES).map((k) => [k, FNAMES[k]])).forEach(([v, t]) => {
+        const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = t;
+        b.setAttribute('aria-pressed', String((sh.filter || '') === v)); fe.appendChild(b);
+      });
+    }
+    // sorot slot terpilih di atas hasil (tidak ikut ke file)
+    const hi = $('slotHi');
+    if (sel >= 0) { const [x, y, w, h] = L.slots[sel]; hi.hidden = false; Object.assign(hi.style, { left: x / L.W * 100 + '%', top: y / L.H * 100 + '%', width: w / L.W * 100 + '%', height: h / L.H * 100 + '%' }); }
+    else hi.hidden = true;
+  }
+  function pick(i) { sel = i; renderEdit(); }
+  function slotAt(e) {
+    const r = out.getBoundingClientRect(), L = LAYOUTS[S.layout];
+    const px = (e.clientX - r.left) / r.width * L.W, py = (e.clientY - r.top) / r.height * L.H;
+    return L.slots.findIndex(([x, y, w, h]) => px >= x && px <= x + w && py >= y && py <= y + h);
+  }
+  let drag = null;
+  out.addEventListener('pointerdown', (e) => {
+    const i = slotAt(e); if (i < 0 || !S.shots[i]) return;
+    if (i !== sel) { pick(i); return; }
+    const r = out.getBoundingClientRect(), L = LAYOUTS[S.layout], [, , w, h] = L.slots[i], s = S.shots[i];
+    const k = Math.max(w / s.w, h / s.h) * (s.zoom || 1);
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: s.ox || 0, oy: s.oy || 0, sx: (s.w * k - w) / 2 / (L.W / r.width), sy: (s.h * k - h) / 2 / (L.H / r.height) };
+    out.setPointerCapture(e.pointerId); e.preventDefault();
+  });
+  out.addEventListener('pointermove', (e) => {
+    if (!drag || e.pointerId !== drag.id || sel < 0) return;
+    const s = S.shots[sel], c = (v) => Math.max(-1, Math.min(1, v));
+    s.ox = drag.sx > 0.5 ? c(drag.ox + (e.clientX - drag.x) / drag.sx) : 0;
+    s.oy = drag.sy > 0.5 ? c(drag.oy + (e.clientY - drag.y) / drag.sy) : 0;
+    compose();
+  });
+  const endDrag = () => { drag = null; };
+  out.addEventListener('pointerup', endDrag); out.addEventListener('pointercancel', endDrag);
+  async function retake(i) {
+    if (S.busy) return;
+    if (!S.stream) { await startCam(); if (!S.stream) return; }
+    S.busy = true; updateUI();
+    $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    $('pose').textContent = 'Foto ' + (i + 1) + ' diulang';
+    for (let k = 3; k >= 1; k--) {
+      const c = $('count'); c.textContent = k; c.classList.remove('tick'); void c.offsetWidth; c.classList.add('tick');
+      beep(k === 1 ? 880 : 660, 0.12, 0.15); dispatchEvent(new CustomEvent('booth3d:count', { detail: k }));
+      await wait(1000);
+    }
+    $('count').textContent = ''; $('pose').textContent = '';
+    const shot = capture(), old = S.shots[i]; shot.filter = old && old.filter; S.shots[i] = shot;
+    sendBefore(shot.src, i, 'ulang'); shutterSound(); dispatchEvent(new CustomEvent('booth3d:flash'));
+    const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
+    S.busy = false; compose(); updateUI();
+    if (innerWidth <= 900) $('out').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
   /* ---------- frame gambar (PNG) ---------- */
@@ -241,10 +330,21 @@
   chips('cFrame', 'frame', () => { S.art = null; $('cArt').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false')); compose(); });
   $('tCap').addEventListener('input', compose);
   $('tSub').addEventListener('input', compose);
+  $('cSlot').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled) pick(+b.dataset.v); });
+  $('cSlotF').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || sel < 0) return; S.shots[sel].filter = b.dataset.v || null; renderEdit(); compose(); });
+  $('rZoom').addEventListener('input', () => { if (sel < 0) return; S.shots[sel].zoom = +$('rZoom').value; compose(); });
+  $('bReset').addEventListener('click', () => { if (sel < 0) return; const s = S.shots[sel]; s.zoom = 1; s.ox = s.oy = 0; s.filter = null; renderEdit(); compose(); });
+  $('bRetake').addEventListener('click', () => { if (sel >= 0) retake(sel); });
+  $('fOne').addEventListener('change', async (e) => {
+    const f = e.target.files[0]; e.target.value = ''; if (!f || sel < 0) return;
+    try { const bmp = await createImageBitmap(f); const old = S.shots[sel]; S.shots[sel] = { src: bmp, w: bmp.width, h: bmp.height, filter: old && old.filter };
+      if (window.Kirim) Kirim.send('photobooth', 'before', f, { key: 'r' + S.round + '-p' + (sel + 1), label: 'ganti' });
+      compose(); renderEdit(); } catch (err) { $('err').textContent = 'Foto tidak bisa dibuka.'; }
+  });
   $('bCam').addEventListener('click', startCam);
   $('bShoot').addEventListener('click', shoot);
   $('bFlip').addEventListener('click', () => { S.facing = S.facing === 'user' ? 'environment' : 'user'; startCam(); });
-  $('bAgain').addEventListener('click', () => { S.shots = []; S.round++; compose(); updateUI(); if (S.stream) shoot(); });
+  $('bAgain').addEventListener('click', () => { S.shots = []; S.round++; sel = -1; compose(); updateUI(); if (S.stream) shoot(); });
   $('fUp').addEventListener('change', async (e) => {
     const files = [...e.target.files].filter((f) => f.type.startsWith('image/'));
     for (const f of files) {

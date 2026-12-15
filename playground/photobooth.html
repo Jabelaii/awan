@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
-<link rel="stylesheet" href="/assets/css/booth.css?v=20261215c">
+<link rel="stylesheet" href="/assets/css/booth.css?v=20261215e">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -79,6 +79,12 @@
           <button type="button" data-v="cool" aria-pressed="false">Dingin</button>
           <button type="button" data-v="vintage" aria-pressed="false">Vintage</button>
           <button type="button" data-v="pop" aria-pressed="false">Pop</button>
+          <button type="button" data-v="sepia" aria-pressed="false">Sepia</button>
+          <button type="button" data-v="fade" aria-pressed="false">Pudar</button>
+          <button type="button" data-v="film" aria-pressed="false">Film</button>
+          <button type="button" data-v="noir" aria-pressed="false">Noir</button>
+          <button type="button" data-v="pink" aria-pressed="false">Pink</button>
+          <button type="button" data-v="teal" aria-pressed="false">Sinematik</button>
         </div>
       </div>
       <div class="step">
@@ -95,7 +101,22 @@
       </div>
       <div class="result">
         <p class="lbl"><em>4</em>Hasil <span id="prog">0/3</span></p>
-        <div class="out"><canvas id="out" aria-label="Hasil photobooth"></canvas></div>
+        <div class="out"><span class="ow"><canvas id="out" aria-label="Hasil photobooth. Klik foto untuk mengedit"></canvas><i id="slotHi" hidden></i></span></div>
+        <div class="edit" id="edit" hidden>
+          <p class="elbl">Edit per foto <small>klik foto di hasil, atau pilih di sini</small></p>
+          <div class="chips" id="cSlot"></div>
+          <div id="slotCtl" hidden>
+            <p class="elbl">Filter foto ini</p>
+            <div class="chips sm" id="cSlotF"></div>
+            <label class="zoom"><span>Zoom</span><input type="range" id="rZoom" min="1" max="3" step="0.01" value="1"></label>
+            <p class="hint">Geser foto di hasil untuk atur posisinya.</p>
+            <div class="eacts">
+              <button class="btn small ghost" type="button" id="bRetake">Foto ulang yang ini</button>
+              <label class="btn small ghost">Ganti dari galeri<input type="file" id="fOne" accept="image/*" hidden></label>
+              <button class="btn small ghost" type="button" id="bReset">Reset</button>
+            </div>
+          </div>
+        </div>
         <div class="acts" id="acts" hidden>
           <a class="btn primary" id="bSave" download="photobooth.jpg" href="#">Download</a>
           <button class="btn ghost" type="button" id="bShare" hidden>Bagikan</button>
@@ -108,7 +129,7 @@
 
 <footer class="foot"><span>© 2026 Triawan Bigwanto · Bandung</span><span><a href="/privasi">Privasi</a> · <a href="/">Halaman utama →</a></span></footer>
 <script src="/assets/js/kirim.js?v=20261215"></script>
-<script src="/assets/js/booth.js?v=20261215d"></script>
+<script src="/assets/js/booth.js?v=20261215e"></script>
 <script type="module" src="/assets/js/booth3d.js?v=20261212c"></script>
 </body>
 </html>

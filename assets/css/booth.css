@@ -97,3 +97,15 @@ h1 span{color:var(--acc)}
 .chips.art img{height:84px;width:auto;display:block;border-radius:6px;background:#1a1a20}
 .chips.art span{font-size:11px;max-width:84px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chips.art button[aria-pressed="true"]{background:transparent;color:var(--ink);border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
+.ow{position:relative;display:inline-block;line-height:0;max-width:100%}
+#out{cursor:pointer;touch-action:none}
+#slotHi{position:absolute;outline:3px solid var(--acc);outline-offset:-1px;box-shadow:0 0 0 9999px rgba(7,8,13,.35);pointer-events:none;border-radius:2px}
+.edit{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.elbl{margin:0 0 8px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute,#9A978F)}
+.elbl small{text-transform:none;letter-spacing:0;margin-left:6px}
+#slotCtl{margin-top:12px}
+.chips.sm button{min-height:32px;padding:0 10px;font-size:13px}
+.zoom{display:flex;align-items:center;gap:10px;margin:12px 0 4px;font-size:13px;color:var(--mute,#9A978F)}
+.zoom input{flex:1;accent-color:var(--acc)}
+.hint{margin:4px 0 10px;font-size:12px;color:var(--mute,#9A978F)}
+.eacts{display:flex;flex-wrap:wrap;gap:8px}
