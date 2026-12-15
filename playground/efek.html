@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jendela Efek · Triawan Bigwanto</title>
+<link rel="canonical" href="https://triawanbigwanto.vercel.app/playground/efek">
+<link rel="icon" type="image/svg+xml" href="/assets/img/favicon-v2.svg"> <link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32-v2.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon-v2.png">
+<meta name="description" content="Eksperimen video di browser: kotak kartun, datamosh, blob tracking, dither, halftone, CRT, risograph, dan lainnya. Upload foto atau video, rekam hasilnya.">
+<meta name="theme-color" content="#07080D">
+<script defer src="/_vercel/insights/script.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#07080D;--panel:#101119;--ink:#ECEAE4;--mute:#9C99A6;--line:#262531;--acc:#4D7CFF}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{max-width:1320px;margin:0 auto;padding:20px clamp(16px,3vw,32px) 8px;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 24px}
+h1{margin:0;font-size:clamp(38px,6vw,72px);line-height:.9;font-weight:900;font-stretch:62%;text-transform:uppercase;letter-spacing:-.03em}
+h1 span{color:var(--acc)}
+.top p{margin:0;max-width:52ch;color:var(--mute);font-size:15px}
+</style>
+<nav style="max-width:1320px;margin:0 auto;padding:14px clamp(16px,3vw,32px) 0;display:flex;justify-content:space-between;font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--mute)"><a href="/playground" style="color:inherit;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">← Playground</a><span style="color:var(--acc);display:inline-flex;align-items:center">/efek</span></nav>
+<header class="top">
+  <h1>Jendela <span>efek</span></h1>
+  <p>Upload foto atau video, pilih gaya: ilustrasi kartun, 10 efek video (datamosh, blob tracking, thermal, CRT, dither, halftone, dan lainnya) atau 8 gaya desain (neon cyberpunk, vaporwave, stained glass, risograph, pop art, dan lainnya). Pakai di dalam kotak atau satu layar penuh, lalu rekam hasilnya. Semua diproses di browser kamu.</p>
+</header>
+
+<style>
+.app{max-width:1320px;margin:0 auto;padding:12px clamp(16px,3vw,32px) 40px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:20px;align-items:start}
+.stage{position:relative;background:#000;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:grid;place-items:center;min-height:420px;max-height:78vh}
+#cv{display:block;max-width:100%;max-height:78vh;width:auto;height:auto;touch-action:none;cursor:crosshair}
+.box{position:absolute;border:2px dashed rgba(255,255,255,.85);pointer-events:none;display:none}
+.box i{position:absolute;width:16px;height:16px;background:#fff;border:2px solid var(--acc);border-radius:50%}
+.box i:nth-child(1){left:-9px;top:-9px}.box i:nth-child(2){right:-9px;top:-9px}.box i:nth-child(3){left:-9px;bottom:-9px}.box i:nth-child(4){right:-9px;bottom:-9px}
+.drop{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,#151a2e,#07080D 70%)}
+.drop b{font-size:clamp(28px,4vw,44px);font-weight:900;font-stretch:70%;text-transform:uppercase;line-height:1}
+.drop small{color:var(--mute);font-size:14px}
+.drop.over{outline:3px dashed var(--acc);outline-offset:-12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:700;font-size:15px}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:12px}
+.prog{flex:1 1 160px;height:6px;border-radius:6px;background:var(--line);overflow:hidden}.prog i{display:block;height:100%;width:0;background:var(--acc)}
+#st{font-size:14px;color:var(--mute)}
+#out{display:none;margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+#out video{width:100%;max-height:50vh;border-radius:8px;background:#000;display:block;margin-bottom:12px}
+</style>
+<main class="app">
+  <section>
+    <div class="stage" id="stage">
+      <canvas id="cv" width="720" height="1280" aria-label="Pratinjau video dengan efek jendela kartun"></canvas>
+      <div class="box" id="box"><i></i><i></i><i></i><i></i></div>
+      <label class="drop" id="drop">
+        <b>Taruh foto atau video di sini</b>
+        <span class="btn p">Pilih foto / video</span>
+        <small>JPG / PNG / MP4 / MOV / WebM</small>
+        <input type="file" id="file" accept="video/*,image/*" hidden>
+      </label>
+    </div>
+    <div class="bar">
+      <button class="btn" id="play" type="button" disabled>Putar</button>
+      <button class="btn p" id="rec" type="button" disabled>Rekam &amp; unduh</button>
+      <button class="btn p" id="png" type="button" hidden>Unduh foto</button>
+      <label class="btn" for="file2">Ganti file<input type="file" id="file2" accept="video/*,image/*" hidden></label>
+      <div class="prog" aria-hidden="true"><i id="pg"></i></div>
+      <span id="st" aria-live="polite">Belum ada video</span>
+    </div>
+    <div id="out">
+      <video id="res" controls playsinline></video>
+      <div class="bar" style="margin-top:0"><button class="btn p" id="save" type="button">Unduh video</button><span id="st2" style="font-size:14px;color:var(--mute)"></span></div>
+    </div>
+  </section>
+
+<style>
+.side{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:18px;position:sticky;top:12px}
+.side [hidden]{display:none}.side h2{margin:0 0 8px;font-size:13px;font-weight:600;color:var(--mute)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:transparent;cursor:pointer;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--ink);color:#07080D;border-color:var(--ink)}
+.rg{display:grid;grid-template-columns:72px minmax(0,1fr) 34px;align-items:center;gap:10px;font-size:14px;margin-top:6px}
+.rg output{color:var(--mute);text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--acc);height:28px}
+.chk{display:flex;align-items:center;gap:10px;font-size:14px;min-height:32px;cursor:pointer}
+.chk input{width:18px;height:18px;accent-color:var(--acc)}
+@media(max-width:900px){.app{grid-template-columns:1fr}.side{position:static}}
+</style>
+  <aside class="side" aria-label="Pengaturan">
+    <div><h2>Area efek</h2>
+      <div class="chips" id="cArea">
+        <button type="button" data-v="0" aria-pressed="true">Di dalam kotak</button>
+        <button type="button" data-v="1" aria-pressed="false">Layar penuh</button>
+      </div>
+    </div>
+    <div id="cStyle"><h2>Ilustrasi</h2>
+      <div class="chips">
+        <button type="button" data-v="kartun" aria-pressed="true">Kartun</button>
+        <button type="button" data-v="komik" aria-pressed="false">Komik</button>
+        <button type="button" data-v="lukisan" aria-pressed="false">Lukisan</button>
+        <button type="button" data-v="pastel" aria-pressed="false">Pastel</button>
+        <button type="button" data-v="pop" aria-pressed="false">Pop</button>
+        <button type="button" data-v="asli" aria-pressed="false">Warna asli</button>
+      </div>
+      <h2 style="margin-top:14px">Efek</h2>
+      <div class="chips">
+        <button type="button" data-v="datamosh" aria-pressed="false">Datamosh</button>
+        <button type="button" data-v="blob" aria-pressed="false">Blob tracking</button>
+        <button type="button" data-v="pixelsort" aria-pressed="false">Pixel sort</button>
+        <button type="button" data-v="thermal" aria-pressed="false">Thermal</button>
+        <button type="button" data-v="flash" aria-pressed="false">Flash light</button>
+        <button type="button" data-v="crt" aria-pressed="false">CRT</button>
+        <button type="button" data-v="dither" aria-pressed="false">1-bit dither</button>
+        <button type="button" data-v="phosphor" aria-pressed="false">Pink phosphor</button>
+        <button type="button" data-v="halftone" aria-pressed="false">Halftone</button>
+        <button type="button" data-v="night" aria-pressed="false">Night vision</button>
+      </div>
+      <h2 style="margin-top:14px">Gaya desain</h2>
+      <div class="chips">
+        <button type="button" data-v="neon" aria-pressed="false">Neon cyberpunk</button>
+        <button type="button" data-v="vapor" aria-pressed="false">Vaporwave</button>
+        <button type="button" data-v="glitch" aria-pressed="false">Glitch art</button>
+        <button type="button" data-v="psy" aria-pressed="false">Psychedelic</button>
+        <button type="button" data-v="glass" aria-pressed="false">Stained glass</button>
+        <button type="button" data-v="mosaic" aria-pressed="false">Mosaic</button>
+        <button type="button" data-v="riso" aria-pressed="false">Risograph</button>
+        <button type="button" data-v="popart" aria-pressed="false">Pop art</button>
+      </div>
+      <div id="gCart">
+      <div class="rg"><label for="rDe">Kehalusan</label><input type="range" id="rDe" min="1" max="7" step="1" value="4"><output id="oDe">4</output></div>
+      <div class="rg"><label for="rLv">Warna</label><input type="range" id="rLv" min="2" max="10" step="1" value="4"><output id="oLv">4</output></div>
+      <div class="rg"><label for="rEd">Garis</label><input type="range" id="rEd" min="0" max="100" step="1" value="80"><output id="oEd">80</output></div>
+      <div class="rg"><label for="rSa">Saturasi</label><input type="range" id="rSa" min="0" max="250" step="5" value="150"><output id="oSa">150</output></div>
+      </div>
+      <div id="gFx" hidden>
+      <div class="rg"><label for="rSz">Ukuran</label><input type="range" id="rSz" min="1" max="8" step="1" value="2"><output id="oSz">2</output></div>
+      <div class="rg"><label for="rAm">Intensitas</label><input type="range" id="rAm" min="0" max="100" step="1" value="60"><output id="oAm">60</output></div>
+      </div>
+    </div>
+    <div id="gOut"><h2>Di luar kotak</h2>
+      <div class="chips" id="cOut">
+        <button type="button" data-v="0" aria-pressed="true">Hitam-putih</button>
+        <button type="button" data-v="2" aria-pressed="false">Gelap</button>
+        <button type="button" data-v="1" aria-pressed="false">Warna asli</button>
+      </div>
+    </div>
+    <div id="gEdge"><h2>Tepi kotak</h2>
+      <div class="chips" id="cEdge">
+        <button type="button" data-v="0" aria-pressed="false">Lurus</button>
+        <button type="button" data-v="1" aria-pressed="true">Kuas</button>
+      </div>
+      <label class="chk"><input type="checkbox" id="kLine">Garis putih di tepi</label>
+      <label class="chk"><input type="checkbox" id="kRev" checked>Animasi muncul di awal</label>
+    </div>
+    <div><h2>Format hasil</h2>
+      <div class="chips" id="cFmt">
+        <button type="button" data-v="asli" aria-pressed="true">Asli</button>
+        <button type="button" data-v="916" aria-pressed="false">9:16 Reels</button>
+        <button type="button" data-v="34" aria-pressed="false">3:4 Feed</button>
+      </div>
+    </div>
+    <details id="ai"><summary style="cursor:pointer;font-weight:700;min-height:32px">Gaya yang butuh AI (salin prompt)</summary>
+      <p style="font-size:13px;color:var(--mute);margin:8px 0">Gaya ini menggambar ulang foto, jadi tidak bisa dengan filter. Salin prompt, tempel di ChatGPT atau Gemini bersama foto kamu, lalu hasilnya bisa diupload ke sini.</p>
+      <div id="aiList" style="display:flex;flex-direction:column;gap:6px"></div>
+    </details>
+  </aside>
+</main>
+
+<script id="vs" type="x-shader">
+attribute vec2 p;varying vec2 uv;void main(){uv=p*.5+.5;gl_Position=vec4(p,0.,1.);}
+</script>
+<script id="fsA" type="x-shader">
+precision highp float;varying vec2 uv;uniform sampler2D v;uniform vec4 crop;
+void main(){vec2 q=vec2(uv.x,1.-uv.y);gl_FragColor=vec4(texture2D(v,crop.xy+q*crop.zw).rgb,1.);}
+</script>
+<script id="fsB" type="x-shader">
+precision highp float;varying vec2 uv;uniform sampler2D a;uniform vec2 px;uniform float R;
+vec3 mean(vec2 d,out float var){vec3 m=vec3(0.),s=vec3(0.);float n=0.;
+ for(int i=0;i<=7;i++){if(float(i)>R)break;for(int j=0;j<=7;j++){if(float(j)>R)break;
+  vec3 c=texture2D(a,uv+vec2(float(i)*d.x,float(j)*d.y)*px).rgb;m+=c;s+=c*c;n+=1.;}}
+ m/=n;s=abs(s/n-m*m);var=s.r+s.g+s.b;return m;}
+void main(){float v0,v1,v2,v3;vec3 m0=mean(vec2(-1,-1),v0),m1=mean(vec2(1,-1),v1),m2=mean(vec2(-1,1),v2),m3=mean(vec2(1,1),v3);
+ vec3 c=m0;float b=v0;if(v1<b){b=v1;c=m1;}if(v2<b){b=v2;c=m2;}if(v3<b){c=m3;}gl_FragColor=vec4(c,1.);}
+</script>
+<script id="fsM" type="x-shader">
+precision highp float;varying vec2 uv;uniform sampler2D a,prev;uniform vec2 rs;uniform float t,amt,sz;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+void main(){float B=8.+sz*4.;vec2 blk=floor(uv*rs/B);float f=floor(t*8.);
+ vec2 off=(vec2(h(blk+f+3.1),h(blk+f+7.7))-.5)*amt*.05;
+ vec3 cur=texture2D(a,uv).rgb;vec3 pv=texture2D(prev,uv+off).rgb;
+ float smear=step(1.-amt*.9,h(blk*1.3+floor(t*3.)));float kf=step(.94,fract(t*.45));
+ vec3 o=mix(pv,cur,max(1.-smear,kf));
+ if(h(blk+f*.37)>.985)o=texture2D(a,(blk+.5)*B/rs).rgb;
+ gl_FragColor=vec4(o,1.);}
+</script>
+<script id="fs" type="x-shader">
+precision highp float;
+varying vec2 uv;
+uniform sampler2D v,k,a,m;uniform vec2 res,kpx;uniform vec4 rect,crop;
+uniform float lv,edge,sat,light,outMode,rev,wob,line,t,keep,ht,mode,sz,amt,full;
+float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+1.),f.x),f.y);}
+float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
+vec3 V(vec2 q){return texture2D(v,crop.xy+clamp(q,0.,1.)*crop.zw).rgb;}
+vec3 hsv(vec3 c){vec4 K=vec4(0.,-1./3.,2./3.,-1.);vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g));vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r));float d=q.x-min(q.w,q.y);return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-10)),d/(q.x+1e-10),q.x);}
+vec3 rgb(vec3 c){vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.);return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y);}
+float blurL(vec2 p,float r){float s=0.;for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){float w=(i==0&&j==0)?4.:((i==0||j==0)?2.:1.);s+=w*L(texture2D(k,p+vec2(float(i),float(j))*kpx*r).rgb);}return s/16.;}
+float b2(vec2 a){a=floor(a);return fract(a.x/2.+a.y*a.y*.75);}
+float b8(vec2 a){return (b2(.25*a)*.25+b2(.5*a))*.25+b2(a);}
+vec3 glow(float r){vec3 s=vec3(0.);for(int i=0;i<12;i++){float an=float(i)*.5236;vec2 o=vec2(cos(an),sin(an))*kpx*r;s+=max(texture2D(a,uv+o).rgb-.62,0.)+max(texture2D(a,uv+o*2.2).rgb-.62,0.);}return s/24.;}
+vec3 thermal(float x){x=clamp(x,0.,1.);vec3 c=mix(vec3(0.,0.,.12),vec3(.25,0.,.6),smoothstep(0.,.25,x));c=mix(c,vec3(.85,0.,.45),smoothstep(.2,.45,x));c=mix(c,vec3(1.,.35,0.),smoothstep(.42,.65,x));c=mix(c,vec3(1.,.9,.1),smoothstep(.62,.85,x));return mix(c,vec3(1.),smoothstep(.85,1.,x));}
+vec3 cartoon(vec3 c,vec2 P){
+ vec3 base=(texture2D(k,uv+kpx*vec2(.5,.5))+texture2D(k,uv+kpx*vec2(-.5,.5))+texture2D(k,uv+kpx*vec2(.5,-.5))+texture2D(k,uv+kpx*vec2(-.5,-.5))).rgb*.25;
+ vec3 H=hsv(base);float vv=H.z*lv;float vq=(floor(vv)+smoothstep(.3,.7,fract(vv)))/lv;
+ H.z=mix(vq,H.z,.15)*1.05+.03;H.y=clamp(H.y*sat,0.,1.);vec3 col=clamp(rgb(H),0.,1.);
+ float D=blurL(uv,1.)-.985*blurL(uv,2.6);float thr=mix(.06,.006,edge);float ink=(1.-smoothstep(-thr,-thr*.25,D))*step(.01,edge);
+ float dots=ht*(1.-smoothstep(.0,.08,length(fract(P/7.)-.5)-(1.-H.z)*.42));col*=1.-dots*.55;
+ col=mix(col,vec3(1.),light);col*=.95+.05*n(P*.7);col=mix(col,vec3(.07,.06,.08),ink*.92);return mix(col,c,keep);}
+float edA(){float tl=L(texture2D(a,uv+kpx*vec2(-1,-1)).rgb),tm=L(texture2D(a,uv+kpx*vec2(0,-1)).rgb),tr=L(texture2D(a,uv+kpx*vec2(1,-1)).rgb),ml=L(texture2D(a,uv+kpx*vec2(-1,0)).rgb),mr=L(texture2D(a,uv+kpx*vec2(1,0)).rgb),bl=L(texture2D(a,uv+kpx*vec2(-1,1)).rgb),bm=L(texture2D(a,uv+kpx*vec2(0,1)).rgb),br=L(texture2D(a,uv+kpx*vec2(1,1)).rgb);
+ float gx=-tl-2.*ml-bl+tr+2.*mr+br,gy=-tl-2.*tm-tr+bl+2.*bm+br;return sqrt(gx*gx+gy*gy);}
+vec3 g3(float x,vec3 a1,vec3 a2,vec3 a3){return x<.5?mix(a1,a2,x*2.):mix(a2,a3,x*2.-1.);}
+void main(){
+ vec2 q=vec2(uv.x,1.-uv.y);vec2 P=q*res;vec3 c=V(q);
+ vec2 c0=(rect.xy+rect.zw*.5)*res;vec2 hs=rect.zw*.5*res*rev;
+ vec2 d2=abs(P-c0)-hs;float d=length(max(d2,0.))+min(max(d2.x,d2.y),0.);
+ d+=wob*(n(P*.03+t*.5)-.5)*22.+wob*(n(P*.09-t)-.5)*7.;
+ float inside=max(1.-smoothstep(-1.,1.,d),full);
+ float g=L(c);vec3 o=vec3(clamp((g-.5)*1.12+.5,0.,1.));
+ if(outMode>1.5)o*=.55;else if(outMode>.5)o=c;
+ vec3 col=c;float A=amt;
+ if(mode<.5){col=cartoon(c,P);}
+ else if(mode<1.5){col=texture2D(m,uv).rgb;col.r=mix(col.r,texture2D(m,uv+vec2(kpx.x*3.*A,0.)).r,A);}
+ else if(mode<2.5){col=mix(c,vec3(g),.25);}
+ else if(mode<3.5){float thr=mix(.8,.25,A);vec3 best=c;if(g>thr){for(int i=1;i<=60;i++){vec3 s=V(q-vec2(0.,float(i)*sz*1.5/res.y));if(L(s)<thr)break;if(L(s)>L(best))best=s;}col=mix(c,best,.9);}}
+ else if(mode<4.5){float l=L(texture2D(a,uv).rgb);l=pow(l,mix(1.3,.7,A));col=thermal(l+.05*(n(P*.02+t)-.5));}
+ else if(mode<5.5){vec3 gl=glow(4.+sz*2.);float vg=smoothstep(1.15,.25,length((q-.5)*vec2(res.x/res.y,1.))*1.5);vec3 bc=pow(c,vec3(1.8))*.8;col=bc+gl*(1.5+A*4.);col=mix(col*.25,col,vg);col*=vec3(.95,1.,1.08);}
+ else if(mode<6.5){vec2 qq=q-.5;qq*=1.+dot(qq,qq)*.25*A;qq+=.5;vec3 s=V(qq);float l=L(s);col=vec3(.2,.5,1.)*l*1.5+vec3(.7,.85,1.)*pow(l,3.)*.9+glow(6.)*vec3(.3,.5,1.)*A;
+   col*=.72+.28*sin(P.y*3.1416/(1.+sz));float mk=mod(floor(P.x/(1.+sz*.5)),3.);col*=vec3(mk<.5?1.:.82,mk>.5&&mk<1.5?1.:.82,mk>1.5?1.:.82);
+   col*=1.-.15*step(.5,fract(q.y*1.5-t*.2))*.3;if(qq.x<0.||qq.x>1.||qq.y<0.||qq.y>1.)col=vec3(0.);}
+ else if(mode<7.5){float S=1.+sz;vec2 cell=floor(P/S);float l=L(V((cell*S+S*.5)/res));l=clamp((l-.5)*mix(1.,1.8,A)+.5,0.,1.);col=step(b8(cell),l)>.5?vec3(.93,.92,.89):vec3(.04);}
+ else if(mode<8.5){float l=L(c);vec3 gl=glow(5.+sz*2.);col=mix(vec3(.02,0.,.03),vec3(1.,.08,.62),smoothstep(.05,.7,l))+vec3(1.,.78,.95)*pow(l,3.)*1.1+L(gl)*vec3(1.,.2,.75)*(1.+A*3.);}
+ else if(mode<9.5){float S=(4.+sz*2.);float an=.7854;mat2 r=mat2(cos(an),-sin(an),sin(an),cos(an));vec2 rp=r*P;vec2 ce=(floor(rp/S)+.5)*S;vec2 sp=(ce*r);float l=L(V(sp/res));
+   float rad=sqrt(max(1.-l,0.))*S*.62*mix(.8,1.15,A);float dt=1.-smoothstep(rad-1.,rad+1.,length(rp-ce));
+   float an2=.26;mat2 r2=mat2(cos(an2),-sin(an2),sin(an2),cos(an2));vec2 rp2=r2*P;vec2 ce2=(floor(rp2/S)+.5)*S;float l2=L(V((ce2*r2)/res));float rad2=smoothstep(.45,0.,l2)*S*.5;float dt2=1.-smoothstep(rad2-1.,rad2+1.,length(rp2-ce2));
+   col=mix(vec3(.95,.92,.85),vec3(.9,.27,.16),dt);col=mix(col,vec3(.1,.08,.12),dt2);col*=.96+.04*n(P*.5);}
+ else if(mode<10.5){float l=pow(L(c),1.25)*1.25+.03;l+=(h(P+t*60.)-.5)*.18*(.5+A);col=vec3(.12,1.,.25)*l+vec3(.6,1.,.6)*pow(clamp(l,0.,1.),4.);col*=.85+.15*sin(P.y*1.6);
+   float vg=smoothstep(.95,.55,length((q-.5)*vec2(res.x/res.y,1.))*1.15);col*=vg;}
+ else if(mode<11.5){float l=L(c);vec3 gr=g3(smoothstep(.05,.9,l),vec3(.02,.03,.12),vec3(.55,.1,.65),vec3(1.,.45,.85));col=mix(c*1.1,gr,.6)+glow(4.+sz*2.)*vec3(1.,.3,.9)*(1.+A*3.)+smoothstep(.25,.6,edA())*vec3(0.,.9,1.)*A;}
+ else if(mode<12.5){vec2 sh=vec2(2.+sz,0.)/res;vec3 cc=vec3(V(q+sh).r,c.g,V(q-sh).b);float l=L(cc);col=g3(clamp(l*1.1,0.,1.),vec3(.17,.06,.33),vec3(1.,.44,.81),vec3(.0,.8,1.));col=mix(col,cc*vec3(1.,.7,1.2),.25*A);col*=.88+.12*sin(P.y*3.1416/(1.+sz*.5));}
+ else if(mode<13.5){float row=floor(q.y*res.y/(6.+sz*6.));float tt=floor(t*12.);float r1=h(vec2(row,tt));float off=(r1>1.-A*.45?(h(vec2(row+9.,tt))-.5)*.25*A:0.);
+   vec2 qq=q+vec2(off,0.);float sp=(3.+sz*3.)*A/res.x;col=vec3(V(qq+vec2(sp,0.)).r,V(qq).g,V(qq-vec2(sp,0.)).b);if(r1>.985)col=vec3(L(col)>.5?1.:0.);col*=.92+.08*sin(P.y*2.);}
+ else if(mode<14.5){vec2 qq=q+vec2(sin(q.y*14.+t*1.3),cos(q.x*12.-t))*.012*A*(1.+sz*.3);vec3 c2=V(qq);vec3 H=hsv(c2);H.x=fract(H.x+L(c2)*1.8*A+t*.07);H.y=min(1.,H.y*1.6+.35);H.z=min(1.,H.z*1.15+.05);col=rgb(H);}
+ else if(mode<15.5){float S=res.x*(.025+sz*.012);vec2 gp=P/S;vec2 ip=floor(gp);float d1=9.,d2=9.;vec2 best=vec2(0.);
+   for(int i=-1;i<=1;i++)for(int j=-1;j<=1;j++){vec2 cc=ip+vec2(float(i),float(j));vec2 sd=cc+vec2(h(cc),h(cc+19.1))*.9+.05;float dd=length(gp-sd);if(dd<d1){d2=d1;d1=dd;best=sd;}else if(dd<d2)d2=dd;}
+   vec3 cc=V(best*S/res);vec3 H=hsv(cc);H.y=min(1.,H.y*1.5+.15);H.z=clamp(H.z*1.2+.08,0.,1.);col=rgb(H)*(1.1-d1*.45);float lead=smoothstep(.06+.04*A,.02,d2-d1);col=mix(col,vec3(.06,.05,.05),lead);}
+ else if(mode<16.5){float S=res.x*(.012+sz*.006);vec2 cell=floor(P/S);vec3 cc=V((cell+.5)*S/res);cc*=.9+.2*h(cell);vec2 f=fract(P/S);float gt=step(.08+.05*A,min(min(f.x,f.y),min(1.-f.x,1.-f.y)));col=mix(vec3(.82,.8,.76),cc,gt);}
+ else if(mode<17.5){vec3 paper=vec3(.95,.92,.86);float l=L(c);float tone=pow(1.-l,1.1);vec3 c2=V(q+vec2(3.+sz,2.)/res);
+   float pa=clamp((tone*.8+(c.r-c.g)*.6)*(.7+A*.5),0.,1.);float ba=clamp(pow(1.-L(c2),1.3)*(.75+A*.4),0.,1.);
+   float gn=(n(P*.9)-.5)*.35+(h(P)-.5)*.12;float cp=smoothstep(.35,.75,pa+gn),cb=smoothstep(.35,.75,ba+gn*1.1);
+   col=paper*mix(vec3(1.),vec3(1.,.28,.62),cp)*mix(vec3(1.),vec3(0.,.42,.72),cb);}
+ else{vec3 b=texture2D(a,uv).rgb;vec3 H=hsv(b);H.x=floor(H.x*6.+.5)/6.;H.y=H.y>.18?1.:0.;H.z=H.z<.28?.08:(H.z<.62?.72:1.);col=rgb(H);
+   float S=5.+sz*2.;float an=.7854;mat2 r=mat2(cos(an),-sin(an),sin(an),cos(an));vec2 rp=r*P;vec2 ce=(floor(rp/S)+.5)*S;float dt=1.-smoothstep(S*.28-1.,S*.28+1.,length(rp-ce));
+   col=mix(col,col*.55,dt*step(.5,H.z)*step(H.z,.8));col=mix(col,vec3(.05),smoothstep(.2,.45,edA())*A);}
+
+ vec3 fin=mix(o,clamp(col,0.,1.),inside);
+ fin=mix(fin,vec3(1.),line*(1.-full)*(1.-smoothstep(2.,4.5,abs(d)))*step(.01,rev));
+ gl_FragColor=vec4(fin,1.);
+}
+</script>
+<script src="/assets/js/efek.js?v=20261215"></script>
+
+</body>
+</html>
