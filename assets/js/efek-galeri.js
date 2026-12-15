@@ -45,6 +45,7 @@
       var hd=document.createElement('div');hd.className='sess';
       var l=document.createElement('span');l.innerHTML='<b></b>';l.firstChild.textContent='Sesi '+id;
       var r=document.createElement('span');r.textContent=nb+' before · '+na+' after';
+      var zb=document.createElement('button');zb.type='button';zb.className='zip';zb.textContent='ZIP';zb.onclick=(function(list,id){return function(){zipFiles(list,'sesi-'+id)}})(S.list.slice(),id);r.appendChild(zb);
       hd.appendChild(l);hd.appendChild(r);g.appendChild(hd);
       S.list.sort(function(a,b){var ka=info(a).kind,kb=info(b).kind;return ka===kb?String(a.uploadedAt).localeCompare(String(b.uploadedAt)):(ka==='before'?-1:1)});
       S.list.forEach(function(b){g.appendChild(card(b,info(b)))});
@@ -78,7 +79,27 @@
   seg('sKind',function(v){kind=v;render()});
   $('f').onsubmit=function(e){e.preventDefault();key=$('k').value.trim();try{sessionStorage.setItem('efekKey',key)}catch(_){}load(true);unlocked()};
   $('more').onclick=function(){load(false)};
-  $('out').onclick=function(){key='';items=[];try{sessionStorage.removeItem('efekKey')}catch(e){}$('g').textContent='';$('tools').hidden=true;msg('')};
+  $('out').onclick=function(){key='';items=[];$('usage').hidden=true;try{sessionStorage.removeItem('efekKey')}catch(e){}$('g').textContent='';$('tools').hidden=true;msg('')};
+  /* ---------- ZIP, kuota, bersih-bersih ---------- */
+  function zipFiles(list,name){
+    if(!list.length)return;var done=0,files={},btn=$('zipAll');msg('Menyiapkan ZIP… 0/'+list.length);
+    var q=list.slice(),run=function(){var b=q.shift();if(!b)return Promise.resolve();
+      return fetch('/api/efek-list?file='+encodeURIComponent(b.pathname),{headers:{'x-admin-key':key}}).then(function(r){if(!r.ok)throw new Error('file');return r.arrayBuffer()})
+        .then(function(buf){var p=b.pathname.split('/');files[p[1]+'/'+p[2]+'/'+p[3]]=[new Uint8Array(buf),{level:0}];done++;msg('Menyiapkan ZIP… '+done+'/'+list.length)}).then(run)};
+    Promise.all([run(),run(),run()]).then(function(){
+      Zip.zip(files,function(err,data){if(err){msg('Gagal bikin ZIP');return}
+        var u=URL.createObjectURL(new Blob([data],{type:'application/zip'})),a=document.createElement('a');a.href=u;a.download=app+'-'+name+'.zip';document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000);
+        msg(done+' file di-ZIP')})
+    }).catch(function(){msg('Gagal mengunduh sebagian file')});
+  }
+  $('zipAll').onclick=function(){var evf=$('evFilter').value;zipFiles(items.filter(function(b){return (kind==='all'||info(b).kind===kind)&&(!evf||b.pathname.indexOf('-ev-'+evf)>-1)}),(evf||'semua')+'-'+new Date().toISOString().slice(0,10))};
+  function usage(){fetch('/api/efek-list?usage=1',{headers:{'x-admin-key':key}}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j)return;
+    var gb=1024*1024*1024,pct=Math.min(100,j.bytes/gb*100);$('usage').hidden=false;$('uFill').style.width=pct+'%';
+    $('uTxt').textContent='Penyimpanan: '+(j.bytes/1048576).toFixed(1)+' MB dari 1 GB gratis ('+pct.toFixed(1)+'%) · '+j.files+' file · file lebih dari 30 hari dihapus otomatis tiap hari'}).catch(function(){})}
+  $('clean').onclick=function(){var b=$('clean');if(b.dataset.c!=='1'){b.dataset.c='1';b.textContent='Yakin? Hapus file >30 hari';setTimeout(function(){b.dataset.c='';b.textContent='Bersihkan file lama'},4000);return}
+    b.disabled=true;fetch('/api/cleanup',{headers:{'x-admin-key':key}}).then(function(r){return r.json()}).then(function(j){b.disabled=false;b.dataset.c='';b.textContent='Bersihkan file lama';
+      var n=0;for(var k in (j.removed||{}))n+=j.removed[k];msg(n+' file lama dihapus');usage();load(true)}).catch(function(){b.disabled=false;msg('Gagal membersihkan')})};
+
   /* ---------- event ---------- */
   var events=[],editing=null,frames=[];
   var FILTERS=[['normal','Normal'],['bw','Hitam putih'],['warm','Hangat'],['cool','Dingin'],['vintage','Vintage'],['pop','Pop'],['sepia','Sepia'],['fade','Pudar'],['film','Film'],['noir','Noir'],['pink','Pink'],['teal','Sinematik']];
@@ -142,7 +163,7 @@
     $('evMsg').textContent='Menyimpan…';
     fetch('/api/event',{method:'POST',headers:{'x-admin-key':key,'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
     .then(function(x){if(!x.ok){$('evMsg').textContent=x.j.error||'Gagal menyimpan';return}$('evForm').hidden=true;loadEvents()}).catch(function(){$('evMsg').textContent='Gagal menyimpan'})};
-  function unlocked(){if(key)fetch('/api/event?list=1',{headers:{'x-admin-key':key}}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){events=j.events||[];fillEvFilter()}}).catch(function(){})}
+  function unlocked(){if(key)usage();if(key)fetch('/api/event?list=1',{headers:{'x-admin-key':key}}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){events=j.events||[];fillEvFilter()}}).catch(function(){})}
   unlocked();
   if(key)load(true);
 })();

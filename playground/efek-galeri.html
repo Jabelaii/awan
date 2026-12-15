@@ -57,6 +57,10 @@ input{font:inherit;background:transparent;color:var(--fg);border:1px solid var(-
 .evc .acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
 .evc .btn{padding:7px 12px;font-size:13px}
 @media(max-width:640px){.evc{grid-template-columns:auto 1fr}.evc .acts{grid-column:1/-1;justify-content:flex-start}}
+.usage{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px;font-size:13px;color:var(--mute)}
+.ubar{width:180px;height:8px;border-radius:99px;background:#1f1f24;overflow:hidden}.ubar i{display:block;height:100%;background:var(--acc);width:0}
+.usage .btn{padding:6px 12px;font-size:12px}
+.sess .zip{background:none;border:1px solid var(--line);color:var(--fg);border-radius:99px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer;margin-left:8px}
 </style>
 </head>
 <body>
@@ -68,7 +72,8 @@ input{font:inherit;background:transparent;color:var(--fg);border:1px solid var(-
   <div class="bar" id="tools" hidden style="margin-top:14px">
     <div class="seg" id="sApp"><button type="button" data-v="efek" aria-pressed="true">Jendela Efek</button><button type="button" data-v="photobooth" aria-pressed="false">Photobooth</button><button type="button" data-v="event" aria-pressed="false">Event</button></div>
     <select id="evFilter" hidden aria-label="Filter event"><option value="">Semua foto</option></select>
-    <div class="seg" id="sKind"><button type="button" data-v="all" aria-pressed="true">Semua</button><button type="button" data-v="before" aria-pressed="false">Before</button><button type="button" data-v="after" aria-pressed="false">After</button></div><button class="btn" id="more" type="button" hidden>Muat lagi</button><button class="btn" id="out" type="button">Kunci lagi</button></div>
+    <div class="seg" id="sKind"><button type="button" data-v="all" aria-pressed="true">Semua</button><button type="button" data-v="before" aria-pressed="false">Before</button><button type="button" data-v="after" aria-pressed="false">After</button></div><button class="btn" id="more" type="button" hidden>Muat lagi</button><button class="btn" id="zipAll" type="button">Unduh ZIP</button><button class="btn" id="out" type="button">Kunci lagi</button></div>
+  <div class="usage" id="usage" hidden><div class="ubar"><i id="uFill"></i></div><span id="uTxt"></span><button class="btn" id="clean" type="button">Bersihkan file lama</button></div>
   <div class="grid" id="g"></div>
   <section id="evPanel" hidden>
     <div class="evhead"><h2>Event photobooth</h2><button class="btn p" type="button" id="evNew">+ Event baru</button></div>
@@ -99,6 +104,7 @@ input{font:inherit;background:transparent;color:var(--fg);border:1px solid var(-
 <script src="/assets/js/vend-gifqr.js?v=20261215"></script>
 <script src="/assets/js/bgseg.js?v=20261215b"></script>
 <script src="/assets/js/faces.js?v=20261215b"></script>
-<script src="/assets/js/efek-galeri.js?v=20261215d"></script>
+<script src="/assets/js/vend-zip.js?v=20261215"></script>
+<script src="/assets/js/efek-galeri.js?v=20261215e"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 import { list, del, issueSignedToken, presignUrl } from '@vercel/blob';
 import { timingSafeEqual } from 'node:crypto';
+import { Readable } from 'node:stream';
 
 function authed(req) {
   const key = process.env.EFEK_ADMIN_KEY || '';
@@ -20,6 +21,25 @@ export default async function handler(req, res) {
       return res.status(200).json({ ok: true });
     }
     if (req.method !== 'GET') return res.status(405).json({ error: 'method' });
+    // satu file (untuk ZIP): dialirkan lewat server supaya tidak butuh CORS
+    if (req.query && req.query.file) {
+      const p = String(req.query.file);
+      if (!/^(efek|photobooth)\/(before|after)\/\d{4}-\d{2}-\d{2}\/[A-Za-z0-9-]+\.(png|jpg|webp|heic|gif|mp4|webm|mov)$/.test(p)) return res.status(400).json({ error: 'path' });
+      const { blobs } = await list({ prefix: p, limit: 1 });
+      const b = blobs.find((x) => x.pathname === p);
+      if (!b) return res.status(404).json({ error: 'File tidak ada' });
+      const r = await fetch(b.url, { headers: { authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}` } });
+      if (!r.ok || !r.body) return res.status(502).json({ error: 'Gagal membaca file' });
+      res.setHeader('Content-Type', r.headers.get('content-type') || 'application/octet-stream');
+      res.status(200);
+      return Readable.fromWeb(r.body).pipe(res);
+    }
+    // pemakaian kuota
+    if (req.query && req.query.usage) {
+      let cursor, bytes = 0, files = 0;
+      do { const r = await list({ limit: 1000, cursor }); r.blobs.forEach((b) => { bytes += b.size; files++; }); cursor = r.hasMore ? r.cursor : undefined; } while (cursor);
+      return res.status(200).json({ bytes, files });
+    }
     const cursor = (req.query && req.query.cursor) || undefined;
     const app = (req.query && req.query.app) === 'photobooth' ? 'photobooth' : 'efek';
     const r = await list({ prefix: app + '/', limit: 200, cursor });

@@ -100,5 +100,11 @@
       "source": "/e/:slug",
       "destination": "/playground/photobooth?event=:slug"
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/cleanup",
+      "schedule": "0 20 * * *"
+    }
   ]
 }
