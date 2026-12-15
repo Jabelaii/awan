@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
-<link rel="stylesheet" href="/assets/css/booth.css?v=20261215e">
+<link rel="stylesheet" href="/assets/css/booth.css?v=20261215f">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -51,6 +51,8 @@
           <p class="err" id="err" role="alert"></p>
         </div>
         <div class="count" id="count" aria-live="assertive"></div>
+        <div class="duo-banner" id="duoBanner" hidden><span id="duoBannerT"></span></div>
+        <canvas class="duo-ghost" id="duoGhost" hidden aria-label="Pose temanmu"></canvas>
         <div class="flash" id="flash"></div>
         <div class="pose" id="pose"></div>
       </div>
@@ -88,7 +90,12 @@
         </div>
       </div>
       <div class="step">
-        <p class="lbl"><em>3</em>Frame &amp; tulisan</p>
+        <p class="lbl"><em>3</em>Background <small class="lbls">AI, jalan di browser</small></p>
+        <div class="chips bgs" id="cBg"></div>
+        <p class="bgst" id="bgSt" aria-live="polite"></p>
+      </div>
+      <div class="step">
+        <p class="lbl"><em>4</em>Frame &amp; tulisan</p>
         <div class="chips art" id="cArt" hidden></div>
         <div class="chips sw" id="cFrame">
           <button type="button" data-v="#111114" aria-pressed="true" aria-label="Hitam"><i style="background:#111114"></i>Hitam</button>
@@ -100,7 +107,7 @@
         <label class="fld"><span>Tulisan kecil</span><input id="tSub" maxlength="48" autocomplete="off" placeholder="Kosongkan untuk hapus"></label>
       </div>
       <div class="result">
-        <p class="lbl"><em>4</em>Hasil <span id="prog">0/3</span></p>
+        <p class="lbl"><em>5</em>Hasil <span id="prog">0/3</span></p>
         <div class="out"><span class="ow"><canvas id="out" aria-label="Hasil photobooth. Klik foto untuk mengedit"></canvas><i id="slotHi" hidden></i></span></div>
         <div class="edit" id="edit" hidden>
           <p class="elbl">Edit per foto <small>klik foto di hasil, atau pilih di sini</small></p>
@@ -108,6 +115,7 @@
           <div id="slotCtl" hidden>
             <p class="elbl">Filter foto ini</p>
             <div class="chips sm" id="cSlotF"></div>
+            <label class="zoom"><span>Background</span><select id="sSlotBg"></select></label>
             <label class="zoom"><span>Zoom</span><input type="range" id="rZoom" min="1" max="3" step="0.01" value="1"></label>
             <p class="hint">Geser foto di hasil untuk atur posisinya.</p>
             <div class="eacts">
@@ -122,6 +130,20 @@
           <button class="btn ghost" type="button" id="bShare" hidden>Bagikan</button>
           <button class="btn ghost" type="button" id="bAgain">Foto ulang</button>
         </div>
+        <div class="duo" id="duo" hidden>
+          <div id="duoInvite">
+            <p class="elbl">Foto berdua, beda tempat</p>
+            <p class="hint">Kirim link ke temanmu. Dia foto di tempatnya, hasilnya digabung: kamu kiri, dia kanan. Pakai background yang sama biar kelihatan foto bareng.</p>
+            <button class="btn small primary" type="button" id="bDuo">Ajak teman foto bareng</button>
+          </div>
+          <div id="duoShare" hidden>
+            <p class="elbl">Link foto bareng</p>
+            <div class="duo-url"><input id="duoUrl" readonly aria-label="Link foto bareng"><button class="btn small ghost" type="button" id="bDuoCopy">Salin</button><button class="btn small ghost" type="button" id="bDuoShare">Bagikan</button></div>
+            <p class="hint">Setelah temanmu selesai foto, klik cek. Link berlaku 14 hari.</p>
+            <button class="btn small primary" type="button" id="bDuoCheck">Cek foto teman</button>
+          </div>
+          <p class="hint" id="duoSt" aria-live="polite"></p>
+        </div>
       </div>
     </aside>
   </div>
@@ -129,7 +151,8 @@
 
 <footer class="foot"><span>© 2026 Triawan Bigwanto · Bandung</span><span><a href="/privasi">Privasi</a> · <a href="/">Halaman utama →</a></span></footer>
 <script src="/assets/js/kirim.js?v=20261215"></script>
-<script src="/assets/js/booth.js?v=20261215e"></script>
+<script src="/assets/js/bgseg.js?v=20261215"></script>
+<script src="/assets/js/booth.js?v=20261215f"></script>
 <script type="module" src="/assets/js/booth3d.js?v=20261212c"></script>
 </body>
 </html>

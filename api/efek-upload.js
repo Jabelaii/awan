@@ -5,6 +5,7 @@ const TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/hei
 const MAX = 50 * 1024 * 1024;   // 50 MB per file
 const DAILY = 400;              // batas file per app/jenis per hari
 const ORIGIN = /^(https:\/\/(triawanbigwanto\.vercel\.app|awan-[a-z0-9]+-triawan-bigwanto\.vercel\.app)|http:\/\/localhost:\d+)$/;
+const DUO = /^duo\/[a-z0-9]{10}\/(?:[ab]-[1-4]\.jpg|meta\.json)$/;
 const NAME = /^(efek|photobooth)\/(before|after)\/(\d{4}-\d{2}-\d{2})\/[a-z0-9-]{1,80}\.(png|jpg|webp|heic|gif|mp4|webm|mov)$/;
 
 export default async function handler(req, res) {
@@ -17,6 +18,17 @@ export default async function handler(req, res) {
       body: req.body,
       request: req,
       onBeforeGenerateToken: async (pathname) => {
+        if (DUO.test(pathname)) {
+          // foto berdua: nama tetap per sesi, boleh ditimpa (foto ulang)
+          const json = pathname.endsWith('.json');
+          return {
+            allowedContentTypes: json ? ['application/json'] : ['image/jpeg'],
+            maximumSizeInBytes: json ? 4096 : 6 * 1024 * 1024,
+            addRandomSuffix: false,
+            allowOverwrite: true,
+            validUntil: Date.now() + 10 * 60 * 1000,
+          };
+        }
         const m = NAME.exec(pathname);
         if (!m) throw new Error('Nama file tidak valid');
         const today = new Date().toISOString().slice(0, 10);

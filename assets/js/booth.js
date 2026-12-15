@@ -11,7 +11,7 @@
     strip:  { W: 600, H: 1560, slots: [[36, 36, 528, 396], [36, 452, 528, 396], [36, 868, 528, 396]], cap: 1264 },
     grid:   { W: 1080, H: 1350, slots: [[44, 44, 487, 584], [549, 44, 487, 584], [44, 646, 487, 584], [549, 646, 487, 584]], cap: 1230 },
   };
-  const S = { layout: 'strip', filter: 'normal', frame: '#111114', shots: [], round: 1, art: null, stream: null, facing: 'user', busy: false, url: null };
+  const S = { layout: 'strip', filter: 'normal', frame: '#111114', shots: [], round: 1, art: null, bg: 'asli', bgImg: null, duo: null, stream: null, facing: 'user', busy: false, url: null };
 
   /* ---------- filter (sama untuk pratinjau dan hasil) ---------- */
   const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
@@ -84,10 +84,26 @@
     view.width = 720; view.height = Math.round(h * k);
     $('stage').style.setProperty('--ar', w + ' / ' + h);
   }
+  const pl = document.createElement('canvas'), plx = pl.getContext('2d');
+  const lb1 = document.createElement('canvas'), lb2 = document.createElement('canvas');
   function loop() {
     if (S.stream && video.readyState >= 2) {
-      drawCover(vctx, video, video.videoWidth, video.videoHeight, 0, 0, view.width, view.height, S.facing === 'user');
-      applyFilter(vctx, 0, 0, view.width, view.height);
+      const W = view.width, H = view.height, vw = video.videoWidth, vh = video.videoHeight, mir = S.facing === 'user';
+      const mask = S.bg !== 'asli' && window.BgSeg && BgSeg.isReady() ? BgSeg.live(video) : null;
+      if (mask) {
+        // background
+        if (S.bg === 'blur') {
+          lb1.width = Math.max(4, vw >> 5); lb1.height = Math.max(4, vh >> 5); lb1.getContext('2d').drawImage(video, 0, 0, lb1.width, lb1.height);
+          lb2.width = vw >> 3; lb2.height = vh >> 3; const l2 = lb2.getContext('2d'); l2.imageSmoothingQuality = 'high'; l2.drawImage(lb1, 0, 0, lb2.width, lb2.height);
+          drawCover(vctx, lb2, lb2.width, lb2.height, 0, 0, W, H, mir);
+        } else fillBg(vctx, S.bg, 0, 0, W, H, null);
+        // orang
+        pl.width = W; pl.height = H; plx.clearRect(0, 0, W, H);
+        drawCover(plx, mask, vw, vh, 0, 0, W, H, mir);
+        plx.globalCompositeOperation = 'source-in'; drawCover(plx, video, vw, vh, 0, 0, W, H, mir); plx.globalCompositeOperation = 'source-over';
+        vctx.drawImage(pl, 0, 0);
+      } else drawCover(vctx, video, vw, vh, 0, 0, W, H, mir);
+      applyFilter(vctx, 0, 0, W, H);
     }
     requestAnimationFrame(loop);
   }
@@ -107,6 +123,85 @@
     }
   }
 
+  /* ---------- background ---------- */
+  function bgOf(s) { return (s && s.bg) || S.bg; }
+  function fillBg(ctx, key, x, y, w, h, s) {
+    if (key === 'blur' && s) { s.blurC = s.blurC || BgSeg.blurred(s.src, s.w, s.h); drawShot(ctx, Object.assign({}, s, { src: s.blurC, w: s.w, h: s.h }), x, y, w, h); return; }
+    if (key === 'upload' && S.bgImg) { drawCover(ctx, S.bgImg, S.bgImg.width, S.bgImg.height, x, y, w, h, false); return; }
+    const c = window.BgSeg && BgSeg.preset(key, w, h);
+    if (c) ctx.drawImage(c, x, y, w, h); else { ctx.fillStyle = '#888'; ctx.fillRect(x, y, w, h); }
+  }
+  function ensureCut(s) {
+    if (!s || s.cut || s.cutP || !window.BgSeg) return;
+    s.cutP = BgSeg.maskOf(s.src, s.w, s.h).then((m) => { s.cut = BgSeg.cutout(s.src, s.w, s.h, m); compose(); })
+      .catch(() => { s.cutP = null; $('bgSt').textContent = 'AI background gagal dimuat. Coba lagi.'; });
+  }
+  function allShots() { return S.shots.concat(S.duo && S.duo.other ? S.duo.other : []); }
+  function needCut() { return allShots().some((s) => s && bgOf(s) !== 'asli'); }
+  let bgLoading = false;
+  function useBg() {
+    if (!needCut() && S.bg === 'asli') { $('bgSt').textContent = ''; return; }
+    if (!window.BgSeg) return;
+    if (!BgSeg.isReady() && !bgLoading) {
+      bgLoading = true; $('bgSt').textContent = 'Memuat AI background (sekali saja, ±6 MB)…';
+      BgSeg.load().then(() => { bgLoading = false; $('bgSt').textContent = ''; allShots().forEach((s) => s && bgOf(s) !== 'asli' && ensureCut(s)); })
+        .catch(() => { bgLoading = false; $('bgSt').textContent = 'AI background gagal dimuat. Cek koneksi lalu coba lagi.'; });
+      return;
+    }
+    if (BgSeg.isReady()) allShots().forEach((s) => s && bgOf(s) !== 'asli' && ensureCut(s));
+  }
+  // satu foto (dengan/atau tanpa background) ke kotak; clip = area yang boleh digambari orang
+  function drawPerson(ctx, s, rx, ry, rw, rh, clip) {
+    const key = bgOf(s);
+    if (key !== 'asli' && s.cut) {
+      ctx.save(); ctx.beginPath(); ctx.rect(clip[0], clip[1], clip[2], clip[3]); ctx.clip();
+      drawShotNoClip(ctx, Object.assign({}, s, { src: s.cut }), rx, ry, rw, rh);
+      ctx.restore();
+    } else drawShot(ctx, s, rx, ry, rw, rh);
+  }
+  function drawShotNoClip(ctx, s, x, y, w, h) {
+    const z = s.zoom || 1, k = Math.max(w / s.w, h / s.h) * z, dw = s.w * k, dh = s.h * k;
+    ctx.drawImage(s.src, x + (w - dw) / 2 + (s.ox || 0) * (dw - w) / 2, y + (h - dh) / 2 + (s.oy || 0) * (dh - h) / 2, dw, dh);
+  }
+  function placeholder(ctx, x, y, w, h, label, dark) {
+    ctx.fillStyle = dark ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.08)'; ctx.fillRect(x, y, w, h);
+    ctx.fillStyle = dark ? 'rgba(255,255,255,.28)' : 'rgba(0,0,0,.3)';
+    ctx.font = '800 ' + Math.round(Math.min(w, h) * (label.length > 2 ? 0.12 : 0.28)) + 'px Archivo, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(label, x + w / 2, y + h / 2);
+  }
+  // kotak milikku di slot i (mode berdua: setengah kiri/kanan)
+  function myRect(i) {
+    const [x, y, w, h] = LAYOUTS[S.layout].slots[i];
+    if (!S.duo) return [x, y, w, h];
+    return S.duo.role === 'a' ? [x, y, w / 2, h] : [x + w / 2, y, w / 2, h];
+  }
+  function drawSlot(ctx, i, x, y, w, h, dark) {
+    const mine = S.shots[i];
+    if (!S.duo) {
+      if (!mine) return placeholder(ctx, x, y, w, h, String(i + 1), dark);
+      if (bgOf(mine) !== 'asli' && mine.cut) fillBg(ctx, bgOf(mine), x, y, w, h, mine);
+      drawPerson(ctx, mine, x, y, w, h, [x, y, w, h]);
+      applyFilter(ctx, x, y, w, h, mine.filter || S.filter);
+      return;
+    }
+    const other = S.duo.other && S.duo.other[i];
+    const L = S.duo.role === 'a' ? mine : other, R = S.duo.role === 'a' ? other : mine;
+    const hw = w / 2, key = mine ? bgOf(mine) : S.bg;
+    const shared = key !== 'asli' && (!L || L.cut) && (!R || R.cut);
+    if (shared) {
+      // satu background untuk berdua: kelihatan seperti foto bareng
+      fillBg(ctx, key, x, y, w, h, L || R);
+      if (L) drawPerson(ctx, Object.assign({}, L, { bg: key }), x, y, hw, h, [x, y, w, h]);
+      if (R) drawPerson(ctx, Object.assign({}, R, { bg: key }), x + hw, y, hw, h, [x, y, w, h]);
+      if (!L) placeholder(ctx, x, y, hw, h, S.duo.role === 'a' ? String(i + 1) : 'Teman', dark);
+      if (!R) placeholder(ctx, x + hw, y, hw, h, S.duo.role === 'b' ? String(i + 1) : 'Teman', dark);
+    } else {
+      if (L) drawShot(ctx, Object.assign({}, L, { cut: null }), x, y, hw, h); else placeholder(ctx, x, y, hw, h, S.duo.role === 'a' ? String(i + 1) : 'Teman', dark);
+      if (R) drawShot(ctx, Object.assign({}, R, { cut: null }), x + hw, y, hw, h); else placeholder(ctx, x + hw, y, hw, h, S.duo.role === 'b' ? String(i + 1) : 'Teman', dark);
+    }
+    applyFilter(ctx, x, y, w, h, (mine && mine.filter) || S.filter);
+  }
+
   /* ---------- susun hasil ---------- */
   function lum(hex) { const n = parseInt(hex.slice(1), 16); return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255; }
   function compose() {
@@ -114,16 +209,7 @@
     out.width = L.W; out.height = L.H;
     octx.fillStyle = S.frame; octx.fillRect(0, 0, L.W, L.H);
     const art = S.art, dark = lum(S.frame) < 0.55, ink = art && art.ink ? art.ink : dark ? '#ECEAE4' : '#111114';
-    L.slots.forEach(([x, y, w, h], i) => {
-      const s = S.shots[i];
-      if (s) { drawShot(octx, s, x, y, w, h); applyFilter(octx, x, y, w, h, s.filter || S.filter); }
-      else {
-        octx.fillStyle = dark ? 'rgba(255,255,255,.07)' : 'rgba(0,0,0,.08)'; octx.fillRect(x, y, w, h);
-        octx.fillStyle = dark ? 'rgba(255,255,255,.28)' : 'rgba(0,0,0,.3)';
-        octx.font = '800 ' + Math.round(Math.min(w, h) * 0.28) + 'px Archivo, sans-serif'; octx.textAlign = 'center'; octx.textBaseline = 'middle';
-        octx.fillText(String(i + 1), x + w / 2, y + h / 2);
-      }
-    });
+    L.slots.forEach(([x, y, w, h], i) => drawSlot(octx, i, x, y, w, h, dark));
     if (art) { const im = artImg(art); if (im.complete && im.naturalWidth) octx.drawImage(im, 0, 0, L.W, L.H); }
     const showText = !art || art.text !== false;
     const capH = L.H - L.cap, cx = L.W / 2, cap = showText ? ($('tCap').value || '').trim() : '';
@@ -168,7 +254,7 @@
     $('shootLbl').textContent = S.busy ? 'Lagi foto…' : done() ? 'Selesai!' : n ? 'Lanjut foto' : 'Mulai foto';
     $('shootSub').textContent = !camOn && !done() ? 'Nyalakan kamera dulu' : S.busy ? 'Lihat ke kamera ya' : done() ? 'Download hasilnya, atau foto ulang' : (need() - n) + ' pose, hitung mundur 3 detik tiap pose';
     document.querySelectorAll('#cLayout button').forEach((b) => (b.disabled = S.busy));
-    renderEdit();
+    renderEdit(); renderDuo();
     $('bRetake').disabled = S.busy;
   }
 
@@ -181,6 +267,10 @@
     if (S.facing === 'user') { x.translate(w, 0); x.scale(-1, 1); }
     x.drawImage(video, 0, 0, w, h);
     return { src: c, w, h };
+  }
+  function afterShot(shot, i) {
+    if (bgOf(shot) !== 'asli') { useBg(); if (window.BgSeg && BgSeg.isReady()) ensureCut(shot); }
+    if (S.duo) duoUpload(shot, i);
   }
   let sendTimer = 0;
   function sendBefore(canvas, i, tag) {
@@ -205,7 +295,7 @@
         await wait(1000);
       }
       $('count').textContent = '';
-      const shot = capture(); S.shots.push(shot); sendBefore(shot.src, i); shutterSound(); dispatchEvent(new CustomEvent('booth3d:flash'));
+      const shot = capture(); S.shots.push(shot); afterShot(shot, i); sendBefore(shot.src, i); shutterSound(); dispatchEvent(new CustomEvent('booth3d:flash'));
       const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
       compose(); updateUI();
       await wait(900);
@@ -230,6 +320,9 @@
     $('slotCtl').hidden = !sh;
     if (sh) {
       $('rZoom').value = sh.zoom || 1;
+      const sb = $('sSlotBg'); sb.textContent = '';
+      [['', 'Ikut semua']].concat(BGLIST.filter((o) => o[0] !== 'upload' || S.bgImg)).forEach(([v, t]) => { const o = document.createElement('option'); o.value = v; o.textContent = t; sb.appendChild(o); });
+      sb.value = sh.bg || '';
       const fe = $('cSlotF'); fe.textContent = '';
       [['', 'Ikut semua']].concat(Object.keys(FNAMES).map((k) => [k, FNAMES[k]])).forEach(([v, t]) => {
         const b = document.createElement('button'); b.type = 'button'; b.dataset.v = v; b.textContent = t;
@@ -251,7 +344,7 @@
   out.addEventListener('pointerdown', (e) => {
     const i = slotAt(e); if (i < 0 || !S.shots[i]) return;
     if (i !== sel) { pick(i); return; }
-    const r = out.getBoundingClientRect(), L = LAYOUTS[S.layout], [, , w, h] = L.slots[i], s = S.shots[i];
+    const r = out.getBoundingClientRect(), L = LAYOUTS[S.layout], [, , w, h] = myRect(i), s = S.shots[i];
     const k = Math.max(w / s.w, h / s.h) * (s.zoom || 1);
     drag = { id: e.pointerId, x: e.clientX, y: e.clientY, ox: s.ox || 0, oy: s.oy || 0, sx: (s.w * k - w) / 2 / (L.W / r.width), sy: (s.h * k - h) / 2 / (L.H / r.height) };
     out.setPointerCapture(e.pointerId); e.preventDefault();
@@ -277,11 +370,158 @@
       await wait(1000);
     }
     $('count').textContent = ''; $('pose').textContent = '';
-    const shot = capture(), old = S.shots[i]; shot.filter = old && old.filter; S.shots[i] = shot;
+    const shot = capture(), old = S.shots[i]; shot.filter = old && old.filter; shot.bg = old && old.bg; S.shots[i] = shot; afterShot(shot, i);
     sendBefore(shot.src, i, 'ulang'); shutterSound(); dispatchEvent(new CustomEvent('booth3d:flash'));
     const f = $('flash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on');
     S.busy = false; compose(); updateUI();
     if (innerWidth <= 900) $('out').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+
+  /* ---------- pilihan background ---------- */
+  const BGLIST = [['asli', 'Asli'], ['blur', 'Blur'], ['upload', 'Punyamu']].concat(window.BgSeg ? BgSeg.presets.map((p) => [p.key, p.name]) : []);
+  function renderBg() {
+    const el = $('cBg'); el.textContent = '';
+    BGLIST.forEach(([k, name]) => {
+      const b = document.createElement(k === 'upload' ? 'label' : 'button');
+      if (k !== 'upload') b.type = 'button';
+      b.className = 'bgc'; b.dataset.v = k; b.setAttribute('aria-pressed', String(S.bg === k)); b.title = name;
+      const c = document.createElement('canvas'); c.width = 54; c.height = 72; const x = c.getContext('2d');
+      if (k === 'asli') { x.fillStyle = '#2a2a33'; x.fillRect(0, 0, 54, 72); x.fillStyle = '#9A978F'; x.font = '700 11px Archivo, sans-serif'; x.textAlign = 'center'; x.fillText('ASLI', 27, 40); }
+      else if (k === 'blur') { const g = x.createRadialGradient(27, 30, 4, 27, 36, 40); g.addColorStop(0, '#c9d3e8'); g.addColorStop(1, '#55607a'); x.fillStyle = g; x.fillRect(0, 0, 54, 72); x.fillStyle = 'rgba(255,255,255,.55)'; [[12, 18, 9], [42, 26, 7], [20, 56, 8]].forEach(([a, bb, r]) => { x.beginPath(); x.arc(a, bb, r, 0, 7); x.fill(); }); }
+      else if (k === 'upload') { if (S.bgImg) drawCover(x, S.bgImg, S.bgImg.width, S.bgImg.height, 0, 0, 54, 72, false); else { x.fillStyle = '#1a1a20'; x.fillRect(0, 0, 54, 72); x.strokeStyle = '#9A978F'; x.setLineDash([3, 3]); x.strokeRect(6, 6, 42, 60); x.fillStyle = '#ECEAE4'; x.font = '700 22px Archivo, sans-serif'; x.textAlign = 'center'; x.fillText('+', 27, 44); } }
+      else x.drawImage(BgSeg.preset(k, 54, 72), 0, 0);
+      const sp = document.createElement('span'); sp.textContent = name;
+      b.appendChild(c); b.appendChild(sp);
+      if (k === 'upload') { const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.hidden = true; inp.id = 'fBg'; b.appendChild(inp); }
+      el.appendChild(b);
+    });
+  }
+  function setBg(k) {
+    S.bg = k;
+    $('cBg').querySelectorAll('.bgc').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === k)));
+    useBg(); compose(); renderEdit();
+  }
+  $('cBg').addEventListener('click', (e) => {
+    const b = e.target.closest('.bgc'); if (!b) return;
+    if (b.dataset.v === 'upload') { if (S.bgImg) { setBg('upload'); } return; } // label membuka pemilih file
+    setBg(b.dataset.v);
+  });
+  $('cBg').addEventListener('change', async (e) => {
+    if (e.target.id !== 'fBg') return;
+    const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+    try { S.bgImg = await createImageBitmap(f); renderBg(); setBg('upload'); } catch (err) { $('bgSt').textContent = 'Gambar background tidak bisa dibuka.'; }
+  });
+  $('sSlotBg') && $('sSlotBg').addEventListener('change', () => { if (sel < 0) return; S.shots[sel].bg = $('sSlotBg').value || null; useBg(); compose(); });
+
+  /* ---------- foto berdua lewat link ---------- */
+  const DUO_RE = /^[a-z0-9]{10}$/;
+  function duoCode() { const a = new Uint8Array(10); crypto.getRandomValues(a); return Array.from(a, (v) => 'abcdefghijkmnpqrstuvwxyz23456789'[v % 32]).join(''); }
+  function jpegOf(shot) {
+    const m = 1600, k = Math.min(1, m / Math.max(shot.w, shot.h)), c = document.createElement('canvas');
+    c.width = Math.round(shot.w * k); c.height = Math.round(shot.h * k); c.getContext('2d').drawImage(shot.src, 0, 0, c.width, c.height);
+    return new Promise((r) => c.toBlob(r, 'image/jpeg', 0.88));
+  }
+  let blobLib = null;
+  function blobUp() {
+    if (blobLib) return blobLib;
+    blobLib = new Promise((ok, no) => { const sc = document.createElement('script'); sc.src = '/assets/js/blob-up.js?v=20261215'; sc.onload = () => (window.BlobUp ? ok(window.BlobUp) : no(new Error('lib'))); sc.onerror = () => { blobLib = null; no(new Error('load')); }; document.head.appendChild(sc); });
+    return blobLib;
+  }
+  async function putDuo(name, body, type) {
+    const L = await blobUp();
+    return L.upload('duo/' + S.duo.code + '/' + name, body, { access: 'private', handleUploadUrl: '/api/efek-upload', contentType: type });
+  }
+  async function duoUpload(shot, i) {
+    if (!S.duo || !S.duo.shared) return;
+    try { await putDuo(S.duo.role + '-' + (i + 1) + '.jpg', await jpegOf(shot), 'image/jpeg'); } catch (e) { console.warn('duo', e && e.message); }
+  }
+  function duoLink() { return location.origin + '/playground/photobooth?duo=' + S.duo.code; }
+  function renderDuo() {
+    const d = S.duo, box = $('duo');
+    $('duoInvite').hidden = !!(d && d.shared) || !done() || (d && d.role === 'b');
+    $('duoShare').hidden = !(d && d.shared && d.role === 'a');
+    $('duoBanner').hidden = !(d && d.role === 'b');
+    if (d && d.shared && d.role === 'a') { $('duoUrl').value = duoLink(); }
+    box.hidden = $('duoInvite').hidden && $('duoShare').hidden;
+    const g = $('duoGhost');
+    if (d && d.role === 'b' && d.other && !done()) { const o = d.other[Math.min(S.shots.length, d.other.length - 1)]; if (o) { g.hidden = false; const x = g.getContext('2d'); g.width = 120; g.height = Math.round(120 * o.h / o.w); x.drawImage(o.src, 0, 0, g.width, g.height); } }
+    else g.hidden = true;
+  }
+  async function duoFetch(code) {
+    const r = await fetch('/api/duo?code=' + code, { cache: 'no-store' });
+    if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || 'Sesi tidak ditemukan');
+    return r.json();
+  }
+  async function duoImg(code, f) {
+    const r = await fetch('/api/duo?code=' + code + '&f=' + f, { cache: 'no-store' });
+    if (!r.ok) throw new Error('foto');
+    const bmp = await createImageBitmap(await r.blob());
+    return { src: bmp, w: bmp.width, h: bmp.height };
+  }
+  async function loadOther(code, role, files, n) {
+    const other = [];
+    for (let i = 1; i <= n; i++) { const f = role + '-' + i + '.jpg'; other.push(files.includes(f) ? await duoImg(code, f) : null); }
+    return other;
+  }
+  $('bDuo').addEventListener('click', async () => {
+    if (!done()) return;
+    const b = $('bDuo'); b.disabled = true; $('duoSt').textContent = 'Menyiapkan link…';
+    try {
+      S.duo = { code: duoCode(), role: 'a', shared: false, other: null };
+      const meta = { v: 1, layout: S.layout, filter: S.filter, frame: S.frame, art: S.art ? S.art.src : null, cap: $('tCap').value, sub: $('tSub').value, bg: S.bg === 'upload' || S.bg === 'blur' ? 'asli' : S.bg };
+      await putDuo('meta.json', new Blob([JSON.stringify(meta)], { type: 'application/json' }), 'application/json');
+      S.duo.shared = true;
+      for (let i = 0; i < S.shots.length; i++) await duoUpload(S.shots[i], i);
+      try { localStorage.setItem('duo:' + S.duo.code, 'a'); } catch (e) {}
+      history.replaceState(null, '', '?duo=' + S.duo.code);
+      $('duoSt').textContent = ''; renderDuo(); compose();
+    } catch (e) { S.duo = null; $('duoSt').textContent = 'Gagal bikin link. Coba lagi.'; }
+    b.disabled = false;
+  });
+  $('bDuoCopy').addEventListener('click', async () => { try { await navigator.clipboard.writeText(duoLink()); $('duoSt').textContent = 'Link disalin.'; } catch (e) { $('duoUrl').select(); } });
+  $('bDuoShare').hidden = !navigator.share;
+  $('bDuoShare').addEventListener('click', () => navigator.share({ title: 'Foto bareng yuk', text: 'Foto photobooth bareng aku, kamu di sebelah kanan:', url: duoLink() }).catch(() => {}));
+  $('bDuoCheck').addEventListener('click', async () => {
+    $('duoSt').textContent = 'Cek foto teman…';
+    try {
+      const j = await duoFetch(S.duo.code), n = need();
+      S.duo.other = await loadOther(S.duo.code, 'b', j.files, n);
+      const got = S.duo.other.filter(Boolean).length;
+      $('duoSt').textContent = got ? 'Foto teman masuk (' + got + '/' + n + ').' : 'Temanmu belum foto. Coba cek lagi nanti.';
+      useBg(); compose();
+    } catch (e) { $('duoSt').textContent = 'Gagal cek. Coba lagi.'; }
+  });
+  async function duoInit() {
+    const code = new URLSearchParams(location.search).get('duo');
+    if (!code || !DUO_RE.test(code)) return;
+    let role = 'b'; try { if (localStorage.getItem('duo:' + code) === 'a') role = 'a'; } catch (e) {}
+    $('duoBannerT').textContent = 'Memuat sesi…';
+    $('duoBanner').hidden = false;
+    try {
+      const j = await duoFetch(code), m = j.meta || {};
+      if (!j.files.includes('a-1.jpg')) throw new Error('Sesi tidak ditemukan');
+      if (LAYOUTS[m.layout]) { S.layout = m.layout; document.querySelectorAll('#cLayout button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === m.layout))); }
+      if (m.filter && FILTERS[m.filter] !== undefined) { S.filter = m.filter; document.querySelectorAll('#cFilter button').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === m.filter))); }
+      if (m.frame) S.frame = m.frame;
+      if (typeof m.cap === 'string') $('tCap').value = m.cap;
+      if (typeof m.sub === 'string') $('tSub').value = m.sub;
+      if (m.bg && m.bg !== 'asli') setBg(m.bg);
+      S.duo = { code, role, shared: true, other: null, artSrc: m.art };
+      const n = need();
+      if (role === 'a') {
+        S.shots = (await loadOther(code, 'a', j.files, n)).filter(Boolean);
+        S.duo.other = await loadOther(code, 'b', j.files, n);
+      } else {
+        S.duo.other = await loadOther(code, 'a', j.files, n);
+        S.shots = (await loadOther(code, 'b', j.files, n)).filter(Boolean);
+        $('duoBannerT').textContent = 'Foto bareng temanmu! Kamu di sebelah kanan. Nyalakan kamera, lalu ikuti ' + n + ' pose temanmu.';
+      }
+      renderArt(); sizeView(); useBg(); compose(); updateUI();
+      if (role === 'a') $('duoBanner').hidden = true;
+    } catch (e) {
+      $('duoBannerT').textContent = 'Link foto bareng ini tidak ditemukan atau sudah kedaluwarsa. Kamu tetap bisa foto sendiri.';
+      S.duo = null; history.replaceState(null, '', location.pathname);
+    }
   }
 
   /* ---------- frame gambar (PNG) ---------- */
@@ -294,6 +534,7 @@
   }
   function renderArt() {
     const el = $('cArt'); el.textContent = '';
+    if (S.duo && S.duo.artSrc && !S.art && ART.length) S.art = ART.find((f) => f.src === S.duo.artSrc) || null;
     const list = ART.filter((f) => f.layout === S.layout);
     if (S.art && S.art.layout !== S.layout) S.art = null;
     el.hidden = !list.length;
@@ -313,7 +554,7 @@
     });
   }
   fetch('/assets/frames/frames.json?v=' + Date.now().toString(36).slice(0, -4))
-    .then((r) => r.json()).then((j) => { ART = (j.frames || []).filter((f) => f.src && LAYOUTS[f.layout]); renderArt(); })
+    .then((r) => r.json()).then((j) => { ART = (j.frames || []).filter((f) => f.src && LAYOUTS[f.layout]); if (S.duo && S.duo.artSrc) S.art = ART.find((f) => f.src === S.duo.artSrc) || null; renderArt(); compose(); })
     .catch(() => {});
 
   /* ---------- kontrol ---------- */
@@ -337,14 +578,14 @@
   $('bRetake').addEventListener('click', () => { if (sel >= 0) retake(sel); });
   $('fOne').addEventListener('change', async (e) => {
     const f = e.target.files[0]; e.target.value = ''; if (!f || sel < 0) return;
-    try { const bmp = await createImageBitmap(f); const old = S.shots[sel]; S.shots[sel] = { src: bmp, w: bmp.width, h: bmp.height, filter: old && old.filter };
+    try { const bmp = await createImageBitmap(f); const old = S.shots[sel]; S.shots[sel] = { src: bmp, w: bmp.width, h: bmp.height, filter: old && old.filter, bg: old && old.bg }; afterShot(S.shots[sel], sel);
       if (window.Kirim) Kirim.send('photobooth', 'before', f, { key: 'r' + S.round + '-p' + (sel + 1), label: 'ganti' });
       compose(); renderEdit(); } catch (err) { $('err').textContent = 'Foto tidak bisa dibuka.'; }
   });
   $('bCam').addEventListener('click', startCam);
   $('bShoot').addEventListener('click', shoot);
   $('bFlip').addEventListener('click', () => { S.facing = S.facing === 'user' ? 'environment' : 'user'; startCam(); });
-  $('bAgain').addEventListener('click', () => { S.shots = []; S.round++; sel = -1; compose(); updateUI(); if (S.stream) shoot(); });
+  $('bAgain').addEventListener('click', () => { S.shots = []; S.round++; sel = -1; if (S.duo && S.duo.role === 'a') { S.duo = null; history.replaceState(null, '', location.pathname); } compose(); updateUI(); if (S.stream) shoot(); });
   $('fUp').addEventListener('change', async (e) => {
     const files = [...e.target.files].filter((f) => f.type.startsWith('image/'));
     for (const f of files) {
@@ -352,7 +593,7 @@
       try {
         const bmp = await createImageBitmap(f);
         if (window.Kirim) Kirim.send('photobooth', 'before', f, { key: 'r' + S.round + '-p' + (S.shots.length + 1) });
-        S.shots.push({ src: bmp, w: bmp.width, h: bmp.height });
+        S.shots.push({ src: bmp, w: bmp.width, h: bmp.height }); afterShot(S.shots[S.shots.length - 1], S.shots.length - 1);
       } catch (err) { $('err').textContent = 'Foto "' + f.name + '" tidak bisa dibuka.'; }
     }
     e.target.value = '';
@@ -372,6 +613,6 @@
   });
 
   (() => { const d = new Date(); $('tSub').value = [d.getDate(), d.getMonth() + 1, d.getFullYear()].map((v) => String(v).padStart(2, '0')).join('.') + '  ·  triawanbigwanto.vercel.app'; })();
-  sizeView(); compose(); updateUI(); loop();
+  renderBg(); sizeView(); compose(); updateUI(); loop(); duoInit();
   if (document.fonts && document.fonts.load) document.fonts.load('900 60px Archivo').then(compose).catch(() => {});
 })();
