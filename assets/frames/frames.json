@@ -1,0 +1,9 @@
+{
+  "_cara_pakai": "Taruh PNG frame di folder ini, lalu tambah satu baris di 'frames'. layout: single | strip | grid. text: false kalau tulisan otomatis mau dimatikan. ink: warna tulisan.",
+  "frames": [
+    { "id": "titik-biru", "name": "Titik biru", "layout": "single", "src": "single_titik-biru.png", "text": true, "ink": "#ECEAE4" },
+    { "id": "titik-biru", "name": "Titik biru", "layout": "strip", "src": "strip_titik-biru.png", "text": true, "ink": "#ECEAE4" },
+    { "id": "film", "name": "Film", "layout": "strip", "src": "strip_film.png", "text": true, "ink": "#ECEAE4" },
+    { "id": "titik-biru", "name": "Titik biru", "layout": "grid", "src": "grid_titik-biru.png", "text": true, "ink": "#ECEAE4" }
+  ]
+}

@@ -11,7 +11,7 @@
     strip:  { W: 600, H: 1560, slots: [[36, 36, 528, 396], [36, 452, 528, 396], [36, 868, 528, 396]], cap: 1264 },
     grid:   { W: 1080, H: 1350, slots: [[44, 44, 487, 584], [549, 44, 487, 584], [44, 646, 487, 584], [549, 646, 487, 584]], cap: 1230 },
   };
-  const S = { layout: 'strip', filter: 'normal', frame: '#111114', shots: [], round: 1, stream: null, facing: 'user', busy: false, url: null };
+  const S = { layout: 'strip', filter: 'normal', frame: '#111114', shots: [], round: 1, art: null, stream: null, facing: 'user', busy: false, url: null };
 
   /* ---------- filter (sama untuk pratinjau dan hasil) ---------- */
   const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
@@ -95,7 +95,7 @@
     const L = LAYOUTS[S.layout];
     out.width = L.W; out.height = L.H;
     octx.fillStyle = S.frame; octx.fillRect(0, 0, L.W, L.H);
-    const dark = lum(S.frame) < 0.55, ink = dark ? '#ECEAE4' : '#111114';
+    const art = S.art, dark = lum(S.frame) < 0.55, ink = art && art.ink ? art.ink : dark ? '#ECEAE4' : '#111114';
     L.slots.forEach(([x, y, w, h], i) => {
       const s = S.shots[i];
       if (s) { drawCover(octx, s.src, s.w, s.h, x, y, w, h, false); applyFilter(octx, x, y, w, h); }
@@ -106,18 +106,22 @@
         octx.fillText(String(i + 1), x + w / 2, y + h / 2);
       }
     });
-    const capH = L.H - L.cap, cx = L.W / 2, cap = ($('tCap').value || '').trim();
-    const d = new Date(), date = [d.getDate(), d.getMonth() + 1, d.getFullYear()].map((v) => String(v).padStart(2, '0')).join('.');
+    if (art) { const im = artImg(art); if (im.complete && im.naturalWidth) octx.drawImage(im, 0, 0, L.W, L.H); }
+    const showText = !art || art.text !== false;
+    const capH = L.H - L.cap, cx = L.W / 2, cap = showText ? ($('tCap').value || '').trim() : '';
+    const sub = showText ? ($('tSub').value || '').trim() : '';
     octx.fillStyle = ink; octx.textAlign = 'center'; octx.textBaseline = 'alphabetic';
     if ('fontStretch' in octx) octx.fontStretch = 'condensed';
     const big = Math.round(Math.min(capH * 0.36, L.W * 0.085));
     let fs = big; octx.font = '900 ' + fs + 'px Archivo, sans-serif';
     while (cap && octx.measureText(cap.toUpperCase()).width > L.W * 0.86 && fs > 16) { fs -= 2; octx.font = '900 ' + fs + 'px Archivo, sans-serif'; }
-    const mid = L.cap + capH * (cap ? 0.52 : 0.6);
+    const mid = L.cap + capH * (cap && sub ? 0.52 : 0.6);
     if (cap) octx.fillText(cap.toUpperCase(), cx, mid);
     if ('fontStretch' in octx) octx.fontStretch = 'normal';
-    octx.globalAlpha = 0.65; octx.font = '500 ' + Math.max(14, Math.round(big * 0.34)) + 'px Archivo, sans-serif';
-    octx.fillText(date + '  ·  triawanbigwanto.vercel.app', cx, cap ? mid + big * 0.75 : mid);
+    octx.globalAlpha = 0.65;
+    let ss = Math.max(14, Math.round(big * 0.34)); octx.font = '500 ' + ss + 'px Archivo, sans-serif';
+    while (sub && octx.measureText(sub).width > L.W * 0.9 && ss > 10) { ss -= 1; octx.font = '500 ' + ss + 'px Archivo, sans-serif'; }
+    if (sub) octx.fillText(sub, cx, cap ? mid + big * 0.75 : mid);
     octx.globalAlpha = 1;
     refreshDownload();
   }
@@ -190,6 +194,37 @@
     if (done() && innerWidth <= 900) $('out').scrollIntoView({ behavior: 'smooth', block: 'center' });
   }
 
+  /* ---------- frame gambar (PNG) ---------- */
+  let ART = [];
+  const artImgs = {};
+  function artImg(f) {
+    if (artImgs[f.src]) return artImgs[f.src];
+    const im = new Image(); im.onload = () => { if (S.art === f) compose(); };
+    im.src = '/assets/frames/' + f.src; artImgs[f.src] = im; return im;
+  }
+  function renderArt() {
+    const el = $('cArt'); el.textContent = '';
+    const list = ART.filter((f) => f.layout === S.layout);
+    if (S.art && S.art.layout !== S.layout) S.art = null;
+    el.hidden = !list.length;
+    list.forEach((f) => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.setAttribute('aria-pressed', String(S.art === f));
+      const th = document.createElement('img'); th.src = '/assets/frames/' + f.src; th.alt = ''; th.loading = 'lazy';
+      b.appendChild(th); b.appendChild(document.createTextNode(f.name));
+      b.addEventListener('click', () => {
+        S.art = f; artImg(f);
+        el.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        $('cFrame').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false'));
+        compose();
+      });
+      el.appendChild(b);
+    });
+  }
+  fetch('/assets/frames/frames.json?v=' + Date.now().toString(36).slice(0, -4))
+    .then((r) => r.json()).then((j) => { ART = (j.frames || []).filter((f) => f.src && LAYOUTS[f.layout]); renderArt(); })
+    .catch(() => {});
+
   /* ---------- kontrol ---------- */
   function chips(id, key, after) {
     const el = $(id);
@@ -199,10 +234,11 @@
       S[key] = b.dataset.v; after && after();
     });
   }
-  chips('cLayout', 'layout', () => { sizeView(); compose(); updateUI(); });
+  chips('cLayout', 'layout', () => { renderArt(); sizeView(); compose(); updateUI(); });
   chips('cFilter', 'filter', compose);
-  chips('cFrame', 'frame', compose);
+  chips('cFrame', 'frame', () => { S.art = null; $('cArt').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false')); compose(); });
   $('tCap').addEventListener('input', compose);
+  $('tSub').addEventListener('input', compose);
   $('bCam').addEventListener('click', startCam);
   $('bShoot').addEventListener('click', shoot);
   $('bFlip').addEventListener('click', () => { S.facing = S.facing === 'user' ? 'environment' : 'user'; startCam(); });
@@ -233,6 +269,7 @@
     if (!S.busy) { $('stage').scrollIntoView({ behavior: 'smooth', block: 'center' }); shoot(); }
   });
 
+  (() => { const d = new Date(); $('tSub').value = [d.getDate(), d.getMonth() + 1, d.getFullYear()].map((v) => String(v).padStart(2, '0')).join('.') + '  ·  triawanbigwanto.vercel.app'; })();
   sizeView(); compose(); updateUI(); loop();
   if (document.fonts && document.fonts.load) document.fonts.load('900 60px Archivo').then(compose).catch(() => {});
 })();

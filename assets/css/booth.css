@@ -58,8 +58,8 @@ h1 span{color:var(--acc)}
 .ic{display:inline-block;width:12px;height:16px;border:1.5px solid currentColor;border-radius:2px}
 .ic-3{background:linear-gradient(currentColor,currentColor) 0 33%/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) 0 66%/100% 1.5px no-repeat}
 .ic-4{width:15px;height:15px;background:linear-gradient(currentColor,currentColor) 50% 0/1.5px 100% no-repeat,linear-gradient(currentColor,currentColor) 0 50%/100% 1.5px no-repeat}
-#tCap{margin-top:10px;width:100%;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#07080D}
-#tCap:focus{outline:2px solid var(--acc);outline-offset:1px}
+#tCap,#tSub{width:100%;min-height:40px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:#07080D}
+#tCap:focus,#tSub:focus{outline:2px solid var(--acc);outline-offset:1px}
 .out{display:grid;place-items:center;background:#07080D;border:1px dashed var(--line);border-radius:12px;padding:14px}
 #out{display:block;max-width:100%;max-height:52vh;width:auto;height:auto;box-shadow:0 8px 30px rgba(0,0,0,.5)}
 .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
@@ -91,3 +91,6 @@ h1 span{color:var(--acc)}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .start .priv{margin:2px 0 0;font-size:12px;color:var(--mute,#9A978F);max-width:34ch;text-align:center}
+.fld{display:block;margin-top:10px}.fld span{display:block;font-size:12px;color:var(--mute,#9A978F);margin-bottom:4px}
+.chips.art{margin-bottom:8px}.chips.art button{padding:0 12px 0 5px}
+.chips.art img{width:26px;height:26px;object-fit:cover;border-radius:50%;border:1px solid rgba(255,255,255,.25)}
