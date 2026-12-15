@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
-<link rel="stylesheet" href="/assets/css/booth.css?v=20261215i">
+<link rel="stylesheet" href="/assets/css/booth.css?v=20261215j">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -29,10 +29,11 @@
 </header>
 
 <main class="wrap">
+  <div class="ev-banner" id="evBanner" hidden><span class="ev-k">Photobooth event</span><b id="evName"></b></div>
   <div class="intro">
     <div class="intro-txt">
       <h1>Photo<span>booth</span></h1>
-      <p>Pilih layout, gaya, lalu tekan tombol foto (atau klik booth-nya). Kamera menghitung mundur 3 detik untuk tiap pose. Fotonya tidak dikirim ke mana-mana, semua diproses di browser kamu.</p>
+      <p>Pilih layout, gaya, lalu tekan tombol foto (atau klik booth-nya). Kamera menghitung mundur 3 detik untuk tiap pose. Efek, background, dan stiker diproses langsung di browser.</p>
     </div>
     <div class="b3d">
       <canvas id="b3d" role="img" aria-label="Model 3D photobooth kayu di atas tripod. Bisa diputar, dan diklik untuk mulai foto."></canvas>
@@ -64,7 +65,7 @@
     </section>
 
     <aside class="panel" aria-label="Pengaturan dan hasil">
-      <div class="step">
+      <div class="step" id="stLayout">
         <p class="lbl"><em>1</em>Layout</p>
         <div class="chips" id="cLayout">
           <button type="button" data-v="single" aria-pressed="false"><i class="ic ic-1"></i>1 foto</button>
@@ -72,7 +73,7 @@
           <button type="button" data-v="grid" aria-pressed="false"><i class="ic ic-4"></i>Grid 4</button>
         </div>
       </div>
-      <div class="step">
+      <div class="step" id="stFilter">
         <p class="lbl"><em>2</em>Filter</p>
         <div class="chips" id="cFilter">
           <button type="button" data-v="normal" aria-pressed="true">Normal</button>
@@ -89,17 +90,17 @@
           <button type="button" data-v="teal" aria-pressed="false">Sinematik</button>
         </div>
       </div>
-      <div class="step">
+      <div class="step" id="stBg">
         <p class="lbl"><em>3</em>Background <small class="lbls">AI, jalan di browser</small></p>
         <div class="chips bgs" id="cBg"></div>
         <p class="bgst" id="bgSt" aria-live="polite"></p>
       </div>
-      <div class="step">
+      <div class="step" id="stStk">
         <p class="lbl"><em>4</em>Stiker <small class="lbls">nempel di muka, bisa pilih beberapa</small> <button class="btn small ghost stkoff" type="button" id="bStkOff" hidden>Hapus semua</button></p>
         <div class="chips bgs" id="cStk"></div>
         <p class="bgst" id="stkSt" aria-live="polite"></p>
       </div>
-      <div class="step">
+      <div class="step" id="stFrame">
         <p class="lbl"><em>5</em>Frame &amp; tulisan</p>
         <div class="chips art" id="cArt" hidden></div>
         <div class="chips sw" id="cFrame">
@@ -160,11 +161,11 @@
 </main>
 
 <footer class="foot"><span>© 2026 Triawan Bigwanto · Bandung</span><span><a href="/privasi">Privasi</a> · <a href="/">Halaman utama →</a></span></footer>
-<script src="/assets/js/kirim.js?v=20261215"></script>
+<script src="/assets/js/kirim.js?v=20261215b"></script>
 <script src="/assets/js/vend-gifqr.js?v=20261215"></script>
-<script src="/assets/js/faces.js?v=20261215"></script>
-<script src="/assets/js/bgseg.js?v=20261215"></script>
-<script src="/assets/js/booth.js?v=20261215i"></script>
+<script src="/assets/js/faces.js?v=20261215b"></script>
+<script src="/assets/js/bgseg.js?v=20261215b"></script>
+<script src="/assets/js/booth.js?v=20261215j"></script>
 <script type="module" src="/assets/js/booth3d.js?v=20261212c"></script>
 </body>
 </html>

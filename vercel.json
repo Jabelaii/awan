@@ -95,6 +95,10 @@
     {
       "source": "/F/:k",
       "destination": "/playground/foto?k=:k"
+    },
+    {
+      "source": "/e/:slug",
+      "destination": "/playground/photobooth?event=:slug"
     }
   ]
 }

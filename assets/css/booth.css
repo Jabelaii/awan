@@ -133,3 +133,7 @@ h1 span{color:var(--acc)}
 .stkoff{min-height:26px!important;padding:0 10px!important;font-size:11px!important;margin-left:8px;vertical-align:middle}
 .chips .bgc[aria-pressed="true"]{background:transparent;color:inherit;border-color:var(--acc);box-shadow:0 0 0 2px var(--acc)}
 .lbl .stkoff{float:right;margin-top:-4px}
+.ev-banner{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:6px 0 18px;padding:14px 18px;border-radius:14px;background:linear-gradient(90deg,rgba(77,124,255,.22),rgba(77,124,255,.05));border:1px solid rgba(77,124,255,.4)}
+.ev-banner .ev-k{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#9A978F)}
+.ev-banner b{font-size:clamp(20px,3vw,30px);font-weight:900;font-stretch:80%;text-transform:uppercase;letter-spacing:-.01em}
+.step.locked{display:none}

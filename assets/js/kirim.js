@@ -26,11 +26,11 @@
     var ext = EXT[type]; if (!ext) return Promise.resolve(null);
     var day = new Date().toISOString().slice(0, 10);
     var key = opts.key || String(++n);
-    var name = [sid, slug(key), slug(opts.label)].filter(Boolean).join('-');
+    var name = [sid, slug(key), slug(opts.label), window.Kirim.tag ? 'ev-' + slug(window.Kirim.tag) : ''].filter(Boolean).join('-');
     var path = app + '/' + kind + '/' + day + '/' + name + '.' + ext;
     return load().then(function (L) {
       return L.upload(path, blob, { access: 'private', handleUploadUrl: '/api/efek-upload', contentType: type });
     }).catch(function (e) { console.warn('kirim', e && e.message); return null });
   }
-  window.Kirim = { send: send, sid: sid };
+  window.Kirim = { send: send, sid: sid, tag: '' };
 })();

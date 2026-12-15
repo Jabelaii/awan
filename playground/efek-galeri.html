@@ -37,6 +37,26 @@ input{font:inherit;background:transparent;color:var(--fg);border:1px solid var(-
 .sess b{color:var(--fg);font-weight:700}
 .tag{font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:3px 8px;border-radius:999px;border:1px solid var(--line)}
 .tag.after{background:var(--acc);border-color:var(--acc);color:#fff}
+#evPanel{margin-top:24px}
+.evhead{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.evhead h2{margin:0;font-size:22px;font-weight:900;text-transform:uppercase}
+#evForm{border:1px solid var(--line);border-radius:14px;padding:18px;margin:12px 0 18px;background:#121215}
+.fg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.fg label{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--mute);position:relative}
+.fg input,.fg select,#evFilter{font:inherit;font-size:14px;color:var(--fg);background:#0B0B0C;border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}
+.fg .pre{position:absolute;left:11px;bottom:10px;font-size:14px;color:var(--mute)}
+#eSlug{padding-left:30px}
+.fl{margin:16px 0 6px;font-size:12px;color:var(--mute)}
+.ck{display:flex;flex-wrap:wrap;gap:8px 16px;margin:6px 0 10px;font-size:14px}
+.ck label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.ck input{accent-color:var(--acc);width:16px;height:16px}
+.evc{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px;background:#121215}
+.evc canvas{width:84px;height:84px;background:#fff;border-radius:6px}
+.evc b{display:block;font-size:17px}
+.evc small{color:var(--mute);font-size:13px}
+.evc .acts{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.evc .btn{padding:7px 12px;font-size:13px}
+@media(max-width:640px){.evc{grid-template-columns:auto 1fr}.evc .acts{grid-column:1/-1;justify-content:flex-start}}
 </style>
 </head>
 <body>
@@ -46,10 +66,39 @@ input{font:inherit;background:transparent;color:var(--fg);border:1px solid var(-
   <p class="sub">File asli (before) dan hasil (after) dari Jendela Efek dan Photobooth. Hanya bisa dibuka pakai kunci admin.</p>
   <form id="f"><input id="k" type="password" placeholder="Kunci admin" autocomplete="current-password" required><button class="btn p" type="submit">Buka</button><span id="msg"></span></form>
   <div class="bar" id="tools" hidden style="margin-top:14px">
-    <div class="seg" id="sApp"><button type="button" data-v="efek" aria-pressed="true">Jendela Efek</button><button type="button" data-v="photobooth" aria-pressed="false">Photobooth</button></div>
+    <div class="seg" id="sApp"><button type="button" data-v="efek" aria-pressed="true">Jendela Efek</button><button type="button" data-v="photobooth" aria-pressed="false">Photobooth</button><button type="button" data-v="event" aria-pressed="false">Event</button></div>
+    <select id="evFilter" hidden aria-label="Filter event"><option value="">Semua foto</option></select>
     <div class="seg" id="sKind"><button type="button" data-v="all" aria-pressed="true">Semua</button><button type="button" data-v="before" aria-pressed="false">Before</button><button type="button" data-v="after" aria-pressed="false">After</button></div><button class="btn" id="more" type="button" hidden>Muat lagi</button><button class="btn" id="out" type="button">Kunci lagi</button></div>
   <div class="grid" id="g"></div>
+  <section id="evPanel" hidden>
+    <div class="evhead"><h2>Event photobooth</h2><button class="btn p" type="button" id="evNew">+ Event baru</button></div>
+    <p class="sub">Bikin link photobooth khusus acara. Frame, tulisan, dan gaya bisa dikunci. Foto dari link event bisa difilter di tab Photobooth.</p>
+    <form id="evForm" hidden>
+      <div class="fg">
+        <label>Nama acara<input id="eName" maxlength="60" required placeholder="Ulang tahun Dinda ke-21"></label>
+        <label>Link<span class="pre">/e/</span><input id="eSlug" maxlength="24" required pattern="[a-z0-9][a-z0-9\-]{1,22}[a-z0-9]" placeholder="ultah-dinda"></label>
+        <label>Layout<select id="eLayout"><option value="strip">Strip 3</option><option value="grid">Grid 4</option><option value="single">1 foto</option></select></label>
+        <label>Frame<select id="eArt"></select></label>
+        <label>Warna polos<select id="eFrame"><option value="#111114">Hitam</option><option value="#ECEAE4">Putih</option><option value="#4D7CFF">Biru</option><option value="#E8B4C8">Pink</option></select></label>
+        <label>Filter<select id="eFilter"></select></label>
+        <label>Tulisan besar<input id="eCap" maxlength="24"></label>
+        <label>Tulisan kecil<input id="eSub" maxlength="48"></label>
+        <label>Background<select id="eBg"></select></label>
+      </div>
+      <p class="fl">Stiker</p><div class="ck" id="eStk"></div>
+      <div class="ck">
+        <label><input type="checkbox" id="eQr"> QR download di strip</label>
+        <label><input type="checkbox" id="eLock" checked> Kunci layout, frame &amp; tulisan</label>
+        <label><input type="checkbox" id="eLockAll"> Kunci semua (filter, background, stiker juga)</label>
+      </div>
+      <div class="bar"><button class="btn p" type="submit">Simpan event</button><button class="btn" type="button" id="evCancel">Batal</button><span id="evMsg"></span></div>
+    </form>
+    <div id="evList"></div>
+  </section>
 </main>
-<script src="/assets/js/efek-galeri.js?v=20261215c"></script>
+<script src="/assets/js/vend-gifqr.js?v=20261215"></script>
+<script src="/assets/js/bgseg.js?v=20261215b"></script>
+<script src="/assets/js/faces.js?v=20261215b"></script>
+<script src="/assets/js/efek-galeri.js?v=20261215d"></script>
 </body>
 </html>

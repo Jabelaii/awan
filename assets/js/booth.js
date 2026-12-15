@@ -576,6 +576,33 @@
   });
   $('bStkOff').addEventListener('click', () => { S.stk = []; renderStk(); $('bStkOff').hidden = true; useStk(); compose(); });
 
+  /* ---------- mode event ---------- */
+  function pressAll(sel, v) { document.querySelectorAll(sel + ' [data-v]').forEach((x) => x.setAttribute('aria-pressed', String(x.dataset.v === v))); }
+  async function eventInit() {
+    const slug = new URLSearchParams(location.search).get('event') || (location.pathname.match(/^\/e\/([a-z0-9-]{3,24})\/?$/) || [])[1];
+    if (!slug || new URLSearchParams(location.search).get('duo')) return;
+    try {
+      const r = await fetch('/api/event?e=' + encodeURIComponent(slug), { cache: 'no-store' });
+      if (!r.ok) throw new Error('nf');
+      const ev = await r.json();
+      S.event = ev; if (window.Kirim) Kirim.tag = ev.slug;
+      $('evName').textContent = ev.name; $('evBanner').hidden = false;
+      document.title = ev.name + ' · Photobooth';
+      if (LAYOUTS[ev.layout]) { S.layout = ev.layout; pressAll('#cLayout', ev.layout); }
+      if (ev.filter && FILTERS[ev.filter] !== undefined) { S.filter = ev.filter; pressAll('#cFilter', ev.filter); }
+      if (ev.frame) { S.frame = ev.frame; pressAll('#cFrame', ev.frame); }
+      if (typeof ev.cap === 'string') $('tCap').value = ev.cap;
+      if (typeof ev.sub === 'string') $('tSub').value = ev.sub;
+      if (ev.art) S.evArt = ev.art;
+      if (ev.bg && ev.bg !== 'asli') setBg(ev.bg);
+      if (ev.stk && ev.stk.length) { S.stk = ev.stk.slice(); renderStk(); $('bStkOff').hidden = false; useStk(); }
+      if (ev.qr && !S.share) { $('qrOn').checked = true; S.share = { code: shareCode(), meta: false }; }
+      if (ev.lock || ev.lockAll) ['stLayout', 'stFrame'].forEach((id) => $(id).classList.add('locked'));
+      if (ev.lockAll) ['stFilter', 'stBg', 'stStk'].forEach((id) => $(id).classList.add('locked'));
+      renderArt(); sizeView(); compose(); updateUI();
+    } catch (e) { /* event tidak ada: photobooth biasa */ }
+  }
+
   /* ---------- foto berdua lewat link ---------- */
   const DUO_RE = /^[a-z0-9]{10}$/;
   function duoCode() { const a = new Uint8Array(10); crypto.getRandomValues(a); return Array.from(a, (v) => 'abcdefghijkmnpqrstuvwxyz23456789'[v % 32]).join(''); }
@@ -698,6 +725,7 @@
   function renderArt() {
     const el = $('cArt'); el.textContent = '';
     if (S.duo && S.duo.artSrc && !S.art && ART.length) S.art = ART.find((f) => f.src === S.duo.artSrc) || null;
+    if (S.evArt && ART.length && (!S.art || S.art.src !== S.evArt) && !S.evArtDone) { S.art = ART.find((f) => f.src === S.evArt) || S.art; S.evArtDone = true; }
     const list = ART.filter((f) => f.layout === S.layout);
     if (S.art && S.art.layout !== S.layout) S.art = null;
     el.hidden = !list.length;
@@ -717,7 +745,8 @@
     });
   }
   fetch('/assets/frames/frames.json?v=' + Date.now().toString(36).slice(0, -4))
-    .then((r) => r.json()).then((j) => { ART = (j.frames || []).filter((f) => f.src && LAYOUTS[f.layout]); if (S.duo && S.duo.artSrc) S.art = ART.find((f) => f.src === S.duo.artSrc) || null; renderArt(); compose(); })
+    .then((r) => r.json()).then((j) => { ART = (j.frames || []).filter((f) => f.src && LAYOUTS[f.layout]); if (S.duo && S.duo.artSrc) S.art = ART.find((f) => f.src === S.duo.artSrc) || null;
+      if (S.evArt) S.art = ART.find((f) => f.src === S.evArt) || S.art; renderArt(); compose(); })
     .catch(() => {});
 
   /* ---------- kontrol ---------- */
@@ -796,6 +825,6 @@
 
   (() => { const d = new Date(); $('tSub').value = [d.getDate(), d.getMonth() + 1, d.getFullYear()].map((v) => String(v).padStart(2, '0')).join('.') + '  ·  triawanbigwanto.vercel.app'; })();
   try { if (localStorage.getItem('booth:qr') === '1') { $('qrOn').checked = true; S.share = { code: shareCode(), meta: false }; } } catch (e) {}
-  renderBg(); renderStk(); sizeView(); compose(); updateUI(); loop(); duoInit();
+  renderBg(); renderStk(); sizeView(); compose(); updateUI(); loop(); duoInit(); eventInit();
   if (document.fonts && document.fonts.load) document.fonts.load('900 60px Archivo').then(compose).catch(() => {});
 })();

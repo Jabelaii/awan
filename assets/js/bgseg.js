@@ -13,12 +13,14 @@
   }
   function load() {
     if (ready) return ready;
-    ready = loadScript(BASE + 'selfie_segmentation.js').then(function () {
-      seg = new window.SelfieSegmentation({ locateFile: function (f) { return BASE + f; } });
+    var lock = window.__mpLock || Promise.resolve();
+    ready = lock.then(function () { return loadScript(BASE + 'selfie_segmentation.js'); }).then(function () {
+      seg = new window.SelfieSegmentation({ locateFile: function (f) { return (/^face_detection/.test(f) ? '/assets/vendor/face/' : /^selfie_segmentation/.test(f) ? '/assets/vendor/selfie/' : BASE) + f; } });
       seg.setOptions({ modelSelection: 0, selfieMode: false });
       seg.onResults(function (r) { if (pending) { var p = pending; pending = null; p(r.segmentationMask); } });
       return seg.initialize();
     }).catch(function (e) { ready = null; throw e; });
+    window.__mpLock = ready.catch(function () {});
     return ready;
   }
   // Satu permintaan sekaligus (MediaPipe hanya punya satu callback hasil).

@@ -13,12 +13,14 @@
   }
   function load() {
     if (ready) return ready;
-    ready = loadScript(BASE + 'face_detection.js').then(function () {
-      det = new window.FaceDetection({ locateFile: function (f) { return BASE + f; } });
+    var lock = window.__mpLock || Promise.resolve();
+    ready = lock.then(function () { return loadScript(BASE + 'face_detection.js'); }).then(function () {
+      det = new window.FaceDetection({ locateFile: function (f) { return (/^face_detection/.test(f) ? '/assets/vendor/face/' : /^selfie_segmentation/.test(f) ? '/assets/vendor/selfie/' : BASE) + f; } });
       det.setOptions({ model: 'full', minDetectionConfidence: 0.5, selfieMode: false });
       det.onResults(function (r) { if (pending) { var p = pending; pending = null; p(r.detections || []); } });
       return det.initialize();
     }).catch(function (e) { ready = null; throw e; });
+    window.__mpLock = ready.catch(function () {});
     return ready;
   }
   function raw(source) {
