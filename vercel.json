@@ -72,6 +72,29 @@
           "value": "no-store"
         }
       ]
+    },
+    {
+      "source": "/playground/foto",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/f/:k",
+      "destination": "/playground/foto?k=:k"
+    },
+    {
+      "source": "/F/:k",
+      "destination": "/playground/foto?k=:k"
     }
   ]
 }

@@ -11,7 +11,7 @@
     strip:  { W: 600, H: 1560, slots: [[36, 36, 528, 396], [36, 452, 528, 396], [36, 868, 528, 396]], cap: 1264 },
     grid:   { W: 1080, H: 1350, slots: [[44, 44, 487, 584], [549, 44, 487, 584], [44, 646, 487, 584], [549, 646, 487, 584]], cap: 1230 },
   };
-  const S = { layout: 'strip', filter: 'normal', frame: '#111114', shots: [], round: 1, art: null, bg: 'asli', bgImg: null, duo: null, stream: null, facing: 'user', busy: false, url: null };
+  const S = { layout: 'strip', filter: 'normal', frame: '#111114', shots: [], round: 1, share: null, art: null, bg: 'asli', bgImg: null, duo: null, stream: null, facing: 'user', busy: false, url: null };
 
   /* ---------- filter (sama untuk pratinjau dan hasil) ---------- */
   const clamp = (v) => (v < 0 ? 0 : v > 255 ? 255 : v);
@@ -214,30 +214,134 @@
     const showText = !art || art.text !== false;
     const capH = L.H - L.cap, cx = L.W / 2, cap = showText ? ($('tCap').value || '').trim() : '';
     const sub = showText ? ($('tSub').value || '').trim() : '';
+    // QR download (pojok kanan bawah area tulisan)
+    let qrW = 0, qrBelow = 0;
+    if (S.share && window.QR) {
+      const q = QR(0, 'L'); q.addData((location.origin + '/F/' + S.share.code).toUpperCase(), 'Alphanumeric'); q.make(); // huruf kapital = QR lebih renggang
+      const n = q.getModuleCount(), maxS = Math.round(Math.min(capH * 0.9, L.W * (S.layout === 'strip' ? 0.27 : 0.16)));
+      const cell = Math.max(2, Math.floor(maxS / (n + 6))), pad = cell * 3, size = cell * n + pad * 2; // kotak bulat + zona putih 3 modul
+      const below = S.layout === 'strip'; // strip: QR di tengah bawah tulisan
+      const qx = below ? Math.round((L.W - size) / 2) : L.W - size - Math.round(L.W * 0.025), qy = below ? L.H - size - Math.round(capH * 0.05) : L.cap + Math.round((capH - size) / 2);
+      octx.fillStyle = '#fff'; octx.fillRect(qx, qy, size, size); octx.fillStyle = '#000';
+      for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) octx.fillRect(qx + pad + c * cell, qy + pad + r * cell, cell, cell);
+      if (below) qrBelow = size + Math.round(capH * 0.08); else qrW = size + Math.round(L.W * 0.03) * 2;
+    }
     octx.fillStyle = ink; octx.textAlign = 'center'; octx.textBaseline = 'alphabetic';
     if ('fontStretch' in octx) octx.fontStretch = 'condensed';
-    const big = Math.round(Math.min(capH * 0.36, L.W * 0.085));
+    const big = Math.round(Math.min((capH - qrBelow) * 0.36, L.W * 0.085));
     let fs = big; octx.font = '900 ' + fs + 'px Archivo, sans-serif';
-    const tw = L.W * (art ? (art.capW || 0.56) : 0.86);
+    const tw = Math.min(L.W * (art ? (art.capW || 0.56) : 0.86), L.W - qrW * 2);
     while (cap && octx.measureText(cap.toUpperCase()).width > tw && fs > 16) { fs -= 2; octx.font = '900 ' + fs + 'px Archivo, sans-serif'; }
-    const mid = L.cap + capH * (cap && sub ? 0.52 : 0.6);
+    const mid = qrBelow ? L.cap + (capH - qrBelow) * (cap && sub ? 0.5 : 0.6) : L.cap + capH * (cap && sub ? 0.52 : 0.6);
     if (cap) octx.fillText(cap.toUpperCase(), cx, mid);
     if ('fontStretch' in octx) octx.fontStretch = 'normal';
     octx.globalAlpha = 0.65;
     let ss = Math.max(14, Math.round(big * 0.34)); octx.font = '500 ' + ss + 'px Archivo, sans-serif';
-    while (sub && octx.measureText(sub).width > (art ? tw : L.W * 0.9) && ss > 10) { ss -= 1; octx.font = '500 ' + ss + 'px Archivo, sans-serif'; }
+    while (sub && octx.measureText(sub).width > (art || qrW ? tw : L.W * 0.9) && ss > 10) { ss -= 1; octx.font = '500 ' + ss + 'px Archivo, sans-serif'; }
     if (sub) octx.fillText(sub, cx, cap ? mid + big * 0.75 : mid);
     octx.globalAlpha = 1;
     refreshDownload();
   }
+  /* ---------- QR download ---------- */
+  function shareCode() { const a = new Uint8Array(10); crypto.getRandomValues(a); return Array.from(a, (v) => 'abcdefghijkmnpqrstuvwxyz23456789'[v % 32]).join(''); }
+  function shareLink() { return location.origin + '/f/' + S.share.code; }
+  let shareTimer = 0;
+  function shareUpload(stripBlob) {
+    if (!S.share) return;
+    clearTimeout(shareTimer);
+    const sh = S.share;
+    $('qrSt').textContent = 'Menyiapkan QR…';
+    shareTimer = setTimeout(async () => {
+      try {
+        const L = await blobUp(), put = (n, b, t) => L.upload('share/' + sh.code + '/' + n, b, { access: 'private', handleUploadUrl: '/api/efek-upload', contentType: t });
+        if (!sh.meta) { await put('meta.json', new Blob([JSON.stringify({ v: 1, layout: S.layout })], { type: 'application/json' }), 'application/json'); sh.meta = true; }
+        await put('strip.jpg', stripBlob, 'image/jpeg');
+        if (need() > 1) { const g = makeGif(); if (g) await put('anim.gif', g, 'image/gif'); }
+        if (S.share === sh) $('qrSt').textContent = 'QR siap di-scan. Link berlaku 14 hari.';
+      } catch (e) { if (S.share === sh) $('qrSt').textContent = 'Gagal upload untuk QR. Coba matikan lalu nyalakan lagi.'; }
+    }, 1500);
+  }
+
+  /* ---------- GIF / video boomerang ---------- */
+  let animFrames = null, animDirty = true, animTimer = 0, animIdx = 0, view2 = 'strip';
+  function frameColor() {
+    const L = LAYOUTS[S.layout], d = octx.getImageData(6, L.H - 6, 1, 1).data;
+    return 'rgb(' + d[0] + ',' + d[1] + ',' + d[2] + ')';
+  }
+  function buildFrames() {
+    const L = LAYOUTS[S.layout], n = L.slots.length;
+    if (n < 2 || !done()) return null;
+    const [, , sw, sh] = L.slots[0], W = 540, m = 22, iw = W - m * 2, ih = Math.round(iw * sh / sw), band = 64, H = m + ih + band;
+    const bg = frameColor(), dark = lum('#' + bg.match(/\d+/g).map((v) => (+v).toString(16).padStart(2, '0')).join('')) < 0.55;
+    const ink = dark ? '#ECEAE4' : '#111114';
+    const cap = ($('tCap').value || '').trim().toUpperCase();
+    const frames = [];
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true });
+      x.fillStyle = bg; x.fillRect(0, 0, W, H);
+      drawSlot(x, i, m, m, iw, ih, dark);
+      if (cap) {
+        x.fillStyle = ink; x.textAlign = 'center'; x.textBaseline = 'middle';
+        let fs = 30; x.font = '900 ' + fs + 'px Archivo, sans-serif';
+        while (x.measureText(cap).width > W * 0.84 && fs > 12) { fs -= 2; x.font = '900 ' + fs + 'px Archivo, sans-serif'; }
+        x.fillText(cap, W / 2, m + ih + band / 2);
+      }
+      frames.push(c);
+    }
+    const seq = frames.concat(frames.slice(1, -1).reverse()); // boomerang 1-2-3-2
+    return seq;
+  }
+  function getFrames() { if (animDirty || !animFrames) { animFrames = buildFrames(); animDirty = false; } return animFrames; }
+  function tickAnim() {
+    clearTimeout(animTimer);
+    if (view2 !== 'gif') return;
+    const f = getFrames(), a = $('anim');
+    if (f && f.length) { animIdx = (animIdx + 1) % f.length; a.width = f[0].width; a.height = f[0].height; a.getContext('2d').drawImage(f[animIdx], 0, 0); }
+    animTimer = setTimeout(tickAnim, 500);
+  }
+  function setView(v) {
+    view2 = v;
+    $('vTab').querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+    $('anim').hidden = v !== 'gif'; $('out').parentElement.hidden = v === 'gif';
+    tickAnim();
+  }
+  function makeGif() {
+    const f = getFrames(); if (!f) return null;
+    const enc = GifEnc.GIFEncoder(), w = f[0].width, h = f[0].height;
+    f.forEach((c) => {
+      const d = c.getContext('2d').getImageData(0, 0, w, h).data;
+      const pal = GifEnc.quantize(d, 256), idx = GifEnc.applyPalette(d, pal);
+      enc.writeFrame(idx, w, h, { palette: pal, delay: 500 });
+    });
+    enc.finish();
+    return new Blob([enc.bytes()], { type: 'image/gif' });
+  }
+  function pickType() { for (const t of ['video/mp4;codecs=avc1.42E01E', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm']) if (window.MediaRecorder && MediaRecorder.isTypeSupported(t)) return t; return ''; }
+  async function makeVideo() {
+    const f = getFrames(); if (!f || !window.MediaRecorder) return null;
+    const c = document.createElement('canvas'); c.width = f[0].width; c.height = f[0].height; const x = c.getContext('2d');
+    x.drawImage(f[0], 0, 0);
+    const st = c.captureStream(30), type = pickType(), chunks = [];
+    const mr = new MediaRecorder(st, type ? { mimeType: type, videoBitsPerSecond: 4e6 } : { videoBitsPerSecond: 4e6 });
+    mr.ondataavailable = (e) => e.data.size && chunks.push(e.data);
+    const stopped = new Promise((r) => (mr.onstop = r));
+    mr.start(200);
+    for (let loop = 0; loop < 3; loop++) for (const fr of f) { const t0 = performance.now(); while (performance.now() - t0 < 500) { x.drawImage(fr, 0, 0); await wait(33); } }
+    mr.stop(); await stopped;
+    const mt = (mr.mimeType || type || 'video/webm').split(';')[0];
+    return new Blob(chunks, { type: mt });
+  }
+  function dl(blob, name) { const u = URL.createObjectURL(blob), a = document.createElement('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+
   let dlTimer = 0;
   function refreshDownload() {
+    animDirty = true;
     clearTimeout(dlTimer);
     if (!done()) return;
     dlTimer = setTimeout(() => out.toBlob((b) => {
       if (!b) return;
       if (S.url) URL.revokeObjectURL(S.url);
-      S.url = URL.createObjectURL(b); S.blob = b; sendAfter(b);
+      S.url = URL.createObjectURL(b); S.blob = b; sendAfter(b); shareUpload(b);
       $('bSave').href = S.url; $('bSave').download = 'photobooth-' + Date.now() + '.jpg';
     }, 'image/jpeg', 0.92), 120);
   }
@@ -255,6 +359,9 @@
     $('shootSub').textContent = !camOn && !done() ? 'Nyalakan kamera dulu' : S.busy ? 'Lihat ke kamera ya' : done() ? 'Download hasilnya, atau foto ulang' : (need() - n) + ' pose, hitung mundur 3 detik tiap pose';
     document.querySelectorAll('#cLayout button').forEach((b) => (b.disabled = S.busy));
     renderEdit(); renderDuo();
+    const multi = need() > 1;
+    $('vTab').hidden = !multi || !done(); $('bGif').hidden = !multi || !done(); $('bVid').hidden = !multi || !done() || !window.MediaRecorder;
+    if ((!multi || !done()) && view2 === 'gif') setView('strip');
     $('bRetake').disabled = S.busy;
   }
 
@@ -571,6 +678,25 @@
   chips('cFrame', 'frame', () => { S.art = null; $('cArt').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', 'false')); compose(); });
   $('tCap').addEventListener('input', compose);
   $('tSub').addEventListener('input', compose);
+  $('qrOn').addEventListener('change', () => {
+    if ($('qrOn').checked) { if (!S.share) S.share = { code: shareCode(), meta: false }; }
+    else { S.share = null; $('qrSt').textContent = ''; }
+    try { localStorage.setItem('booth:qr', $('qrOn').checked ? '1' : '0'); } catch (e) {}
+    compose();
+  });
+  $('vTab').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); });
+  $('bGif').addEventListener('click', () => {
+    const b = $('bGif'); b.disabled = true; b.textContent = 'Membuat GIF…';
+    setTimeout(() => {
+      try { const g = makeGif(); if (g) { dl(g, 'photobooth-' + Date.now() + '.gif'); if (window.Kirim) Kirim.send('photobooth', 'after', g, { key: 'r' + S.round + '-gif', label: 'gif' }); } }
+      finally { b.disabled = false; b.textContent = 'GIF'; }
+    }, 30);
+  });
+  $('bVid').addEventListener('click', async () => {
+    const b = $('bVid'); b.disabled = true; b.textContent = 'Merekam…';
+    try { const v = await makeVideo(); if (v) dl(v, 'photobooth-' + Date.now() + '.' + (v.type.includes('mp4') ? 'mp4' : 'webm')); }
+    finally { b.disabled = false; b.textContent = 'Video'; }
+  });
   $('cSlot').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b && !b.disabled) pick(+b.dataset.v); });
   $('cSlotF').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b || sel < 0) return; S.shots[sel].filter = b.dataset.v || null; renderEdit(); compose(); });
   $('rZoom').addEventListener('input', () => { if (sel < 0) return; S.shots[sel].zoom = +$('rZoom').value; compose(); });
@@ -585,7 +711,7 @@
   $('bCam').addEventListener('click', startCam);
   $('bShoot').addEventListener('click', shoot);
   $('bFlip').addEventListener('click', () => { S.facing = S.facing === 'user' ? 'environment' : 'user'; startCam(); });
-  $('bAgain').addEventListener('click', () => { S.shots = []; S.round++; sel = -1; if (S.duo && S.duo.role === 'a') { S.duo = null; history.replaceState(null, '', location.pathname); } compose(); updateUI(); if (S.stream) shoot(); });
+  $('bAgain').addEventListener('click', () => { S.shots = []; S.round++; sel = -1; if (S.share) S.share = { code: shareCode(), meta: false }; if (S.duo && S.duo.role === 'a') { S.duo = null; history.replaceState(null, '', location.pathname); } compose(); updateUI(); if (S.stream) shoot(); });
   $('fUp').addEventListener('change', async (e) => {
     const files = [...e.target.files].filter((f) => f.type.startsWith('image/'));
     for (const f of files) {
@@ -613,6 +739,7 @@
   });
 
   (() => { const d = new Date(); $('tSub').value = [d.getDate(), d.getMonth() + 1, d.getFullYear()].map((v) => String(v).padStart(2, '0')).join('.') + '  ·  triawanbigwanto.vercel.app'; })();
+  try { if (localStorage.getItem('booth:qr') === '1') { $('qrOn').checked = true; S.share = { code: shareCode(), meta: false }; } } catch (e) {}
   renderBg(); sizeView(); compose(); updateUI(); loop(); duoInit();
   if (document.fonts && document.fonts.load) document.fonts.load('900 60px Archivo').then(compose).catch(() => {});
 })();

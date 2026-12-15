@@ -6,6 +6,7 @@ const MAX = 50 * 1024 * 1024;   // 50 MB per file
 const DAILY = 400;              // batas file per app/jenis per hari
 const ORIGIN = /^(https:\/\/(triawanbigwanto\.vercel\.app|awan-[a-z0-9]+-triawan-bigwanto\.vercel\.app)|http:\/\/localhost:\d+)$/;
 const DUO = /^duo\/[a-z0-9]{10}\/(?:[ab]-[1-4]\.jpg|meta\.json)$/;
+const SHARE = /^share\/[a-z0-9]{10}\/(?:strip\.jpg|anim\.gif|meta\.json)$/;
 const NAME = /^(efek|photobooth)\/(before|after)\/(\d{4}-\d{2}-\d{2})\/[a-z0-9-]{1,80}\.(png|jpg|webp|heic|gif|mp4|webm|mov)$/;
 
 export default async function handler(req, res) {
@@ -18,6 +19,16 @@ export default async function handler(req, res) {
       body: req.body,
       request: req,
       onBeforeGenerateToken: async (pathname) => {
+        if (SHARE.test(pathname)) {
+          const ext = pathname.split('.').pop();
+          return {
+            allowedContentTypes: ext === 'json' ? ['application/json'] : ext === 'gif' ? ['image/gif'] : ['image/jpeg'],
+            maximumSizeInBytes: ext === 'json' ? 4096 : 12 * 1024 * 1024,
+            addRandomSuffix: false,
+            allowOverwrite: true,
+            validUntil: Date.now() + 10 * 60 * 1000,
+          };
+        }
         if (DUO.test(pathname)) {
           // foto berdua: nama tetap per sesi, boleh ditimpa (foto ulang)
           const json = pathname.endsWith('.json');

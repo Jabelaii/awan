@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Foto photobooth kamu · Triawan Bigwanto</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0B0B0C;--fg:#ECEAE4;--mute:#9A978F;--line:rgba(236,234,228,.14);--acc:#4D7CFF}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Archivo,system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:22px 18px 56px;text-align:center}
+.top{display:flex;justify-content:space-between;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}
+.top a{color:var(--mute)}
+h1{font-weight:900;font-stretch:70%;text-transform:uppercase;font-size:clamp(40px,11vw,76px);line-height:.92;margin:26px 0 8px;letter-spacing:-.02em}
+h1 b{color:var(--acc)}
+.sub{color:var(--mute);margin:0 0 22px;font-size:15px}
+.tabs{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;margin-bottom:14px}
+.tabs button{font:inherit;font-size:14px;background:none;border:0;color:var(--mute);padding:8px 18px;border-radius:999px;cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--fg);color:var(--bg)}
+.pic{display:block;margin:0 auto;max-width:100%;max-height:70vh;border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.6)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 22px;border-radius:999px;border:1px solid var(--line);color:var(--fg);text-decoration:none;font-weight:700;font-size:15px;background:transparent;cursor:pointer;font-family:inherit}
+.btn.p{background:var(--acc);border-color:var(--acc);color:#fff}
+.note{color:var(--mute);font-size:13px;margin:10px 0 0}
+.err{color:#FF8A80;margin-top:30px}
+.cta{margin-top:34px;padding-top:22px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.cta a{color:var(--fg)}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><span>Photobooth</span><a href="/playground/photobooth">Foto lagi →</a></div>
+  <h1>Foto<b>mu</b></h1>
+  <p class="sub" id="sub">Memuat…</p>
+  <div id="box" hidden>
+    <div class="tabs" id="tabs" hidden><button type="button" data-v="strip" aria-pressed="true">Strip</button><button type="button" data-v="gif" aria-pressed="false">GIF</button></div>
+    <img class="pic" id="pic" alt="Hasil photobooth">
+    <div class="acts">
+      <a class="btn p" id="dlStrip" href="#">Download foto</a>
+      <a class="btn" id="dlGif" href="#" hidden>Download GIF</a>
+      <button class="btn" type="button" id="share" hidden>Bagikan</button>
+    </div>
+    <p class="note" id="exp"></p>
+  </div>
+  <p class="err" id="err" hidden></p>
+  <p class="cta">Dibuat di <a href="/playground/photobooth">photobooth Triawan Bigwanto</a>. Gratis, langsung di browser.</p>
+</main>
+<script src="/assets/js/foto.js?v=20261215"></script>
+</body>
+</html>
