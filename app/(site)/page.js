@@ -1,4 +1,5 @@
-import { getSite } from '../../lib/site';
+import PreviewBar from '../../components/PreviewBar';
+import { getSiteView as getSite } from '../../lib/site-view';
 
 const ext = (url) => /^https?:\/\//.test(url || '');
 const two = (n) => String(n + 1).padStart(2, '0');
@@ -17,6 +18,7 @@ export default async function Home() {
   const [user, domain] = String(s.contact.email).split('@');
   return (
     <>
+      {s.__preview ? <PreviewBar path="/" /> : null}
       <section className="hero" id="top">
         <header className="bar">
           <a href="#top" className="brand">Awan®</a>

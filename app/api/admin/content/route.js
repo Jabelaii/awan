@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { revalidateTag } from 'next/cache';
 import { getAdmin } from '../../../../lib/admin-session';
-import { readSiteFresh, saveSite } from '../../../../lib/site';
+import { readSiteFresh, saveSite, PREVIEW_COOKIE } from '../../../../lib/site';
 
 export const dynamic = 'force-dynamic';
 
@@ -20,5 +20,7 @@ export async function PUT(req) {
   if (!data || typeof data !== 'object' || JSON.stringify(data).length > 300000) return NextResponse.json({ error: 'Data tidak valid' }, { status: 400 });
   const saved = await saveSite(data, me.u);
   revalidateTag('site', { expire: 0 });
-  return NextResponse.json(saved);
+  const res = NextResponse.json(saved);
+  res.cookies.set(PREVIEW_COOKIE, '', { path: '/', maxAge: 0 }); // sudah disimpan, pratinjau selesai
+  return res;
 }

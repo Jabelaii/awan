@@ -1,5 +1,6 @@
-import { getSite } from '../../../lib/site';
+import { getSiteView as getSite } from '../../../lib/site-view';
 import PrintBar from './PrintBar';
+import PreviewBar from '../../../components/PreviewBar';
 
 export async function generateMetadata() {
   const s = await getSite();
@@ -20,6 +21,7 @@ export default async function Cv() {
   return (
     <>
       <PrintBar pdf={pdf} />
+      {s.__preview ? <PreviewBar path="/cv" /> : null}
       <article className="cv">
         <div className="cv-main">
           <header className="cv-head">

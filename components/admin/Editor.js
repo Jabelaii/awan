@@ -1,10 +1,12 @@
 'use client';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { upload } from '@vercel/blob/client';
-import { ArrowDown, ArrowUp, ExternalLink, History, ImageUp, LogOut, Plus, Save, Trash2, Camera, Check, Loader2, Undo2 } from 'lucide-react';
+import { ArrowDown, ArrowUp, Eye, ExternalLink, History, ImageUp, LogOut, Plus, Save, Trash2, Camera, Check, Loader2, Undo2 } from 'lucide-react';
+import Stats from './Stats';
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, Input, Label, Separator, Textarea, cn } from '../ui';
 
 const SECTIONS = [
+  ['statistik', 'Statistik'],
   ['profil', 'Profil & hero'],
   ['tentang', 'Tentang & skill'],
   ['pengalaman', 'Pengalaman'],
@@ -183,7 +185,7 @@ function HistoryPanel({ onRestored }) {
 export default function Editor({ initial, me, storage }) {
   const [data, setData] = useState(initial);
   const [saved, setSaved] = useState(JSON.stringify(initial));
-  const [tab, setTab] = useState('profil');
+  const [tab, setTab] = useState('statistik');
   // tab aktif ikut di alamat (#cv, #photobooth, ...) supaya bisa di-refresh / dibagikan
   useEffect(() => {
     const read = () => { const h = location.hash.slice(1); if (SECTIONS.some(([k]) => k === h)) setTab(h); };
@@ -205,6 +207,19 @@ export default function Editor({ initial, me, storage }) {
     addEventListener('keydown', k); return () => removeEventListener('keydown', k);
   });
 
+  // pratinjau: simpan draft, lalu buka halaman di tab baru (tab dibuka duluan supaya tidak diblokir browser)
+  const page = tab === 'playground' ? '/playground' : tab === 'cv' ? '/cv' : '/';
+  async function preview() {
+    const w = window.open('', '_blank');
+    setState({ s: 'saving', msg: '' });
+    try {
+      const r = await fetch('/api/admin/preview', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(data) });
+      const j = await r.json();
+      if (!r.ok) throw new Error(j.error || 'Gagal membuat pratinjau');
+      if (w) w.location.href = page; else window.open(page, '_blank');
+      setState({ s: 'idle', msg: '' });
+    } catch (e) { if (w) w.close(); setState({ s: 'err', msg: e.message }); }
+  }
   async function save() {
     if (!dirty || state.s === 'saving') return;
     setState({ s: 'saving', msg: '' });
@@ -247,12 +262,13 @@ export default function Editor({ initial, me, storage }) {
           <h1 className="hidden text-sm font-semibold md:block">{SECTIONS.find((s) => s[0] === tab)[1]}</h1>
           <div className="flex-1" />
           {state.s === 'err' ? <Badge tone="warn">{state.msg}</Badge> : state.s === 'ok' ? <Badge tone="success"><Check className="size-3" />{state.msg}</Badge> : dirty ? <Badge tone="accent">Belum disimpan</Badge> : null}
-          <Button asChild="a" href={tab === 'playground' ? '/playground' : tab === 'cv' ? '/cv' : tab === 'photobooth' ? '/playground/photobooth' : '/'} target="_blank" rel="noopener" variant="outline" size="sm"><ExternalLink />Lihat website</Button>
+          {['photobooth', 'statistik', 'riwayat'].includes(tab) ? null : <Button type="button" variant="outline" size="sm" onClick={preview} disabled={!dirty || state.s === 'saving' || !storage} title="Lihat perubahan dulu sebelum disimpan"><Eye />Pratinjau</Button>}
+          <Button asChild="a" href={tab === 'photobooth' ? '/playground/photobooth' : page} target="_blank" rel="noopener" variant="outline" size="sm"><ExternalLink />Lihat website</Button>
           {tab === 'photobooth' ? null : <Button onClick={save} disabled={!dirty || state.s === 'saving' || !storage} size="sm" variant="accent">{state.s === 'saving' ? <Loader2 className="animate-spin" /> : <Save />}Simpan</Button>}
         </header>
 
         {tab === 'photobooth' ? <iframe src="/playground/efek-galeri?embed=1" title="Admin photobooth" className="w-full flex-1 border-0" style={{ minHeight: 'calc(100vh - 57px)' }} /> : null}
-        <main className={cn('mx-auto flex w-full max-w-3xl flex-col gap-5 p-5 pb-24', tab === 'photobooth' && 'hidden')}>
+        <main className={cn('mx-auto flex w-full max-w-3xl flex-col gap-5 p-5 pb-24', tab === 'photobooth' && 'hidden', tab === 'statistik' && 'max-w-5xl')}>
           {!storage ? <p className="rounded-md bg-yellow-500/15 px-3 py-2 text-sm text-yellow-400">Penyimpanan belum tersambung di lingkungan ini, jadi perubahan tidak bisa disimpan.</p> : null}
 
           {tab === 'profil' && (
@@ -412,6 +428,8 @@ export default function Editor({ initial, me, storage }) {
               </Section>
             </>
           )}
+
+          {tab === 'statistik' && <Stats />}
 
           {tab === 'riwayat' && <HistoryPanel onRestored={restored} />}
 

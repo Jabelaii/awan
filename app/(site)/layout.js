@@ -1,5 +1,5 @@
 import { headers } from 'next/headers';
-import { getSite } from '../../lib/site';
+import { getSiteView as getSite } from '../../lib/site-view';
 
 export const viewport = { themeColor: '#ECEAE4', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
 
