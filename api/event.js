@@ -1,5 +1,5 @@
 import { list, put, del } from '@vercel/blob';
-import { timingSafeEqual } from 'node:crypto';
+import { timingSafeEqual, randomBytes } from 'node:crypto';
 
 // Mode event photobooth: events/<slug>.json (private). Baca publik per slug; bikin/ubah/hapus pakai kunci admin.
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,22}[a-z0-9])$/;
@@ -30,6 +30,8 @@ function clean(b) {
     qr: !!b.qr,
     lock: !!b.lock,
     lockAll: !!b.lockAll,
+    kiosk: !!b.kiosk,
+    wall: /^[a-z0-9]{12}$/.test(b.wall || '') ? b.wall : randomBytes(9).toString('base64url').toLowerCase().replace(/[^a-z0-9]/g, 'x').slice(0, 12),
     created: str(b.created, 30) || new Date().toISOString(),
   };
 }
@@ -50,7 +52,8 @@ export default async function handler(req, res) {
       if (!b) return res.status(404).json({ error: 'Event tidak ditemukan' });
       const r = await read(b.url);
       if (!r.ok) return res.status(502).json({ error: 'Gagal membaca event' });
-      return res.status(200).json(await r.json());
+      const ev = await r.json(); delete ev.wall;
+      return res.status(200).json(ev);
     }
     if (!authed(req)) return res.status(401).json({ error: 'Kunci salah' });
     if (req.method === 'GET') {
@@ -62,6 +65,11 @@ export default async function handler(req, res) {
     if (req.method === 'POST') {
       const body = typeof req.body === 'string' ? JSON.parse(req.body || '{}') : req.body || {};
       if (!SLUG.test(body.slug || '')) return res.status(400).json({ error: 'Link event cuma boleh huruf kecil, angka, dan tanda minus (3–24 karakter).' });
+      if (!/^[a-z0-9]{12}$/.test(body.wall || '')) {
+        const { blobs } = await list({ prefix: `events/${body.slug}.json`, limit: 1 });
+        const old = blobs.find((x) => x.pathname === `events/${body.slug}.json`);
+        if (old) { const r = await read(old.url); if (r.ok) { const o = await r.json().catch(() => ({})); if (o.wall) body.wall = o.wall; } }
+      }
       const ev = clean(body);
       await put(`events/${ev.slug}.json`, JSON.stringify(ev), { access: 'private', addRandomSuffix: false, allowOverwrite: true, contentType: 'application/json' });
       return res.status(200).json(ev);

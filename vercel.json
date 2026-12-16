@@ -85,6 +85,19 @@
           "value": "no-store"
         }
       ]
+    },
+    {
+      "source": "/playground/wall",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "no-store"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -99,6 +112,10 @@
     {
       "source": "/e/:slug",
       "destination": "/playground/photobooth?event=:slug"
+    },
+    {
+      "source": "/w/:slug",
+      "destination": "/playground/wall?e=:slug"
     }
   ],
   "crons": [

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Live wall · Photobooth</title>
+<link rel="icon" href="/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080D;--fg:#ECEAE4;--mute:#9A978F;--acc:#4D7CFF}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font-family:Archivo,system-ui,sans-serif;overflow:hidden}
+.top{position:fixed;inset:0 0 auto 0;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:2.2vh 3vw;z-index:3;background:linear-gradient(var(--bg),rgba(7,8,13,0))}
+.top .k{font-size:1.4vh;letter-spacing:.14em;text-transform:uppercase;color:var(--mute)}
+.top h1{margin:.4vh 0 0;font-weight:900;font-stretch:72%;text-transform:uppercase;font-size:5vh;line-height:1;letter-spacing:-.01em}
+.join{display:flex;align-items:center;gap:1.4vw;text-align:right}
+.join b{display:block;font-size:2.4vh}.join small{color:var(--mute);font-size:1.6vh}
+.join canvas{width:12vh;height:12vh;background:#fff;border-radius:.8vh}
+.stage{position:absolute;inset:0;display:grid;grid-template-columns:1fr 34vw;grid-template-rows:minmax(0,1fr);gap:2vw;padding:15vh 3vw 3vh}
+.spot{position:relative;display:grid;place-items:center;min-height:0}
+.spot img{max-width:100%;max-height:82vh;object-fit:contain;border-radius:.6vh;box-shadow:0 2vh 6vh rgba(0,0,0,.7);transition:opacity .6s ease,transform .6s ease}
+.spot img.in{opacity:0;transform:scale(.96) translateY(1.5vh)}
+.badge{position:absolute;top:1vh;left:50%;margin-left:-6vw;background:var(--acc);color:#fff;font-weight:800;font-size:1.8vh;padding:.8vh 1.4vw;border-radius:99px;letter-spacing:.04em;text-transform:uppercase;transform:rotate(-3deg)}
+.rail{display:grid;grid-template-columns:repeat(3,1fr);gap:1vh;align-content:start;overflow:hidden}
+.rail img{width:100%;aspect-ratio:3/4;object-fit:cover;object-position:top;border-radius:.5vh;opacity:.85;transition:opacity .3s}
+.rail img.on{opacity:1;outline:.35vh solid var(--acc)}
+.empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--mute);font-size:3vh}
+.empty b{display:block;color:var(--fg);font-size:6vh;font-weight:900;font-stretch:72%;text-transform:uppercase;margin-bottom:1vh}
+.fs{position:fixed;right:2vw;bottom:2vh;z-index:4;background:rgba(255,255,255,.08);color:var(--fg);border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:10px 16px;font:inherit;font-size:13px;cursor:pointer;opacity:.5}
+.fs:hover{opacity:1}
+.err{position:absolute;inset:0;display:grid;place-items:center;font-size:2.6vh;color:#FF8A80;text-align:center;padding:4vw}
+@media (orientation:portrait){.stage{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) 22vh}.spot img{max-height:58vh}.rail{grid-template-columns:repeat(6,1fr)}}
+</style>
+</head>
+<body>
+<header class="top"><div><div class="k">Photobooth live</div><h1 id="name">…</h1></div>
+  <div class="join"><div><b>Scan, lalu foto!</b><small id="joinUrl"></small></div><canvas id="qr" width="10" height="10"></canvas></div></header>
+<main class="stage" id="stage" hidden>
+  <div class="spot"><img id="big" alt="Foto terbaru"><span class="badge" id="newb" hidden>Baru!</span></div>
+  <div class="rail" id="rail"></div>
+</main>
+<div class="empty" id="empty" hidden><div><b>Belum ada foto</b>Foto pertama bakal muncul di sini otomatis.</div></div>
+<div class="err" id="err" hidden></div>
+<button class="fs" type="button" id="fs">Layar penuh</button>
+<script src="/assets/js/vend-gifqr.js?v=20261215"></script>
+<script src="/assets/js/wall.js?v=20261216"></script>
+</body>
+</html>
