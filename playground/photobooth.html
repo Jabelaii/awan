@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
-<link rel="stylesheet" href="/assets/css/booth.css?v=20261215l">
+<link rel="stylesheet" href="/assets/css/booth.css?v=20261216a">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -103,13 +103,8 @@
         <div class="chips bgs" id="cBg"></div>
         <p class="bgst" id="bgSt" aria-live="polite"></p>
       </div>
-      <div class="step" id="stStk">
-        <p class="lbl"><em>4</em>Stiker <small class="lbls">nempel di muka, bisa pilih beberapa</small> <button class="btn small ghost stkoff" type="button" id="bStkOff" hidden>Hapus semua</button></p>
-        <div class="chips bgs" id="cStk"></div>
-        <p class="bgst" id="stkSt" aria-live="polite"></p>
-      </div>
       <div class="step" id="stFrame">
-        <p class="lbl"><em>5</em>Frame &amp; tulisan</p>
+        <p class="lbl"><em>4</em>Frame &amp; tulisan</p>
         <div class="chips art" id="cArt" hidden></div>
         <div class="chips sw" id="cFrame">
           <button type="button" data-v="#111114" aria-pressed="true" aria-label="Hitam"><i style="background:#111114"></i>Hitam</button>
@@ -123,9 +118,14 @@
         <p class="bgst" id="qrSt" aria-live="polite"></p>
       </div>
       <div class="result">
-        <p class="lbl"><em>6</em>Hasil <span id="prog">0/3</span></p>
+        <p class="lbl"><em>5</em>Hasil <span id="prog">0/3</span></p>
         <div class="vtab" id="vTab" hidden><button type="button" data-v="strip" aria-pressed="true">Strip</button><button type="button" data-v="gif" aria-pressed="false">GIF</button></div>
         <div class="out"><span class="ow"><canvas id="out" aria-label="Hasil photobooth. Klik foto untuk mengedit"></canvas><i id="slotHi" hidden></i><i id="ovHi" hidden></i></span><canvas id="anim" hidden aria-label="Animasi pose"></canvas></div>
+        <div class="stks" id="stStk" hidden>
+          <p class="elbl">Stiker muka <small>pilih beberapa, nempel otomatis di semua foto</small> <button class="btn small ghost stkoff" type="button" id="bStkOff" hidden>Hapus semua</button></p>
+          <div class="chips bgs" id="cStk"></div>
+          <p class="bgst" id="stkSt" aria-live="polite"></p>
+        </div>
         <div class="ovs" id="ovs" hidden>
           <p class="elbl">Hias hasil <small>geser langsung di hasil</small></p>
           <div class="eacts"><button class="btn small ghost" type="button" id="bAddEmoji">+ Emoji</button><button class="btn small ghost" type="button" id="bAddText">+ Teks</button></div>
@@ -186,7 +186,7 @@
 <script src="/assets/js/vend-gifqr.js?v=20261215"></script>
 <script src="/assets/js/faces.js?v=20261215b"></script>
 <script src="/assets/js/bgseg.js?v=20261215b"></script>
-<script src="/assets/js/booth.js?v=20261215l"></script>
+<script src="/assets/js/booth.js?v=20261216a"></script>
 <script type="module" src="/assets/js/booth3d.js?v=20261212c"></script>
 </body>
 </html>

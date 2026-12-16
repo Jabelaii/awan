@@ -105,10 +105,6 @@
         plx.globalCompositeOperation = 'source-in'; drawCover(plx, video, vw, vh, 0, 0, W, H, mir); plx.globalCompositeOperation = 'source-over';
         vctx.drawImage(pl, 0, 0);
       } else drawCover(vctx, video, vw, vh, 0, 0, W, H, mir);
-      if (S.stk.length && window.Faces && Faces.isReady()) {
-        const fc = Faces.live(video), k = Math.max(W / vw, H / vh), dx = (W - vw * k) / 2, dy = (H - vh * k) / 2;
-        Faces.draw(vctx, fc, S.stk, (p) => ({ x: mir ? W - (dx + p.x * k) : dx + p.x * k, y: dy + p.y * k }));
-      }
       applyFilter(vctx, 0, 0, W, H);
     }
     requestAnimationFrame(loop);
@@ -397,6 +393,7 @@
     document.querySelectorAll('#cLayout button').forEach((b) => (b.disabled = S.busy));
     renderEdit(); renderDuo();
     $('ovs').hidden = !S.shots.filter(Boolean).length;
+    $('stStk').hidden = !S.shots.filter(Boolean).length;
     const multi = need() > 1;
     $('vTab').hidden = !multi || !done(); $('bGif').hidden = !multi || !done(); $('bVid').hidden = !multi || !done() || !window.MediaRecorder;
     if ((!multi || !done()) && view2 === 'gif') setView('strip');

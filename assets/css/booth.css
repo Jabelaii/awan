@@ -148,3 +148,6 @@ h1 span{color:var(--acc)}
 #ovCtl{margin-top:10px}
 #ovColors{margin:8px 0}
 #ovText{flex:1;min-height:34px;border-radius:8px;border:1px solid var(--line);background:#07080D;color:inherit;padding:0 10px;font:inherit}
+.stks{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.stks .elbl .stkoff{float:none;margin:0 0 0 8px;vertical-align:middle}
+.stks.locked{display:none}
