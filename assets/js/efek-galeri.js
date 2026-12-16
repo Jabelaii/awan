@@ -174,6 +174,7 @@
       var o=document.createElement('a');o.className='btn';o.href='/e/'+ev.slug;o.target='_blank';o.rel='noopener';o.textContent='Buka';a.appendChild(o);
       btn('Poster QR',function(){poster(ev).toBlob(function(bl){var u=URL.createObjectURL(bl),z=document.createElement('a');z.href=u;z.download='poster-'+ev.slug+'.png';document.body.appendChild(z);z.click();z.remove()},'image/png')});
       btn('Foto',function(){$('evFilter').value=ev.slug;document.querySelector('#sApp [data-v="photobooth"]').click()});
+      var ki=document.createElement('a');ki.className='btn';ki.href='/e/'+ev.slug+'?kiosk=1';ki.target='_blank';ki.rel='noopener';ki.textContent='Mode kiosk';a.appendChild(ki);
       if(ev.wall){var w=document.createElement('a');w.className='btn';w.href='/w/'+ev.slug+'?k='+ev.wall;w.target='_blank';w.rel='noopener';w.textContent='Live wall';a.appendChild(w);
         btn('Salin link wall',function(){navigator.clipboard&&navigator.clipboard.writeText(location.origin+'/w/'+ev.slug+'?k='+ev.wall).then(function(){msg('Link live wall disalin. Kasih ke operator TV aja, jangan ke tamu.')})})}
       btn('Ubah',function(){openForm(ev)});
@@ -198,7 +199,7 @@
   $('evCancel').onclick=function(){$('evForm').hidden=true};
   $('evForm').onsubmit=function(e){e.preventDefault();
     var body={name:$('eName').value.trim(),slug:$('eSlug').value.trim(),layout:$('eLayout').value,art:$('eArt').value||null,frame:$('eFrame').value,filter:$('eFilter').value,cap:$('eCap').value,sub:$('eSub').value,bg:$('eBg').value,
-      stk:[].slice.call($('eStk').querySelectorAll('input:checked')).map(function(c){return c.value}),qr:$('eQr').checked,lock:$('eLock').checked,lockAll:$('eLockAll').checked,kiosk:$('eKiosk')?$('eKiosk').checked:false,wall:editing&&editing.wall,created:editing&&editing.created};
+      stk:[].slice.call($('eStk').querySelectorAll('input:checked')).map(function(c){return c.value}),qr:$('eQr').checked,lock:$('eLock').checked,lockAll:$('eLockAll').checked,wall:editing&&editing.wall,created:editing&&editing.created};
     if(!editing&&events.some(function(v){return v.slug===body.slug})){$('evMsg').textContent='Link itu sudah dipakai event lain.';return}
     $('evMsg').textContent='Menyimpan…';
     fetch('/api/event',{method:'POST',headers:{'x-admin-key':key,'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})

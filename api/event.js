@@ -30,7 +30,6 @@ function clean(b) {
     qr: !!b.qr,
     lock: !!b.lock,
     lockAll: !!b.lockAll,
-    kiosk: !!b.kiosk,
     wall: /^[a-z0-9]{12}$/.test(b.wall || '') ? b.wall : randomBytes(9).toString('base64url').toLowerCase().replace(/[^a-z0-9]/g, 'x').slice(0, 12),
     created: str(b.created, 30) || new Date().toISOString(),
   };

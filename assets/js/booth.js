@@ -275,6 +275,40 @@
     drawOverlays(octx);
     refreshDownload();
   }
+  /* ---------- mode kiosk ---------- */
+  const KIOSK = new URLSearchParams(location.search).get('kiosk') === '1';
+  let kTimer = 0, kLeft = 0;
+  function kioskReset() {
+    clearInterval(kTimer); $('kRes').hidden = true;
+    S.shots = []; S.round++; S.ov = []; sel = -1; ovSel = -1;
+    S.share = { code: shareCode(), meta: false };
+    compose(); updateUI();
+  }
+  function kioskShow(ok) {
+    if (!$('kRes').hidden) return;
+    $('kImg').src = S.url || out.toDataURL('image/jpeg', 0.9);
+    const c = $('kQr'), x = c.getContext('2d');
+    if (ok) {
+      const q = QR(0, 'M'); q.addData(shareLink()); q.make();
+      const n = q.getModuleCount(), cell = 10, pad = cell * 3; c.width = c.height = n * cell + pad * 2;
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000';
+      for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (q.isDark(r, k)) x.fillRect(pad + k * cell, pad + r * cell, cell, cell);
+      $('kSt').textContent = 'Simpan di HP kamu: foto, GIF, semuanya.';
+    } else { c.width = c.height = 10; x.clearRect(0, 0, 10, 10); $('kSt').textContent = 'Koneksi lagi lemot, QR belum siap. Minta panitia untuk bantu ya.'; }
+    $('kRes').hidden = false; kLeft = 45;
+    const tick = () => { $('kCount').textContent = 'Kembali ke awal dalam ' + kLeft + ' detik'; if (kLeft-- <= 0) kioskReset(); };
+    clearInterval(kTimer); tick(); kTimer = setInterval(tick, 1000);
+  }
+  if (KIOSK) {
+    document.body.classList.add('kiosk');
+    $('kFs').hidden = false;
+    $('kFs').addEventListener('click', () => { const d = document.documentElement; (d.requestFullscreen ? d.requestFullscreen() : Promise.resolve()).catch(() => {}); });
+    document.addEventListener('fullscreenchange', () => { $('kFs').hidden = !!document.fullscreenElement; });
+    $('kDone').addEventListener('click', kioskReset);
+    $('kRes').addEventListener('pointerdown', () => { kLeft = Math.max(kLeft, 20); });
+    $('qrOn').checked = true;
+  }
+
   /* ---------- QR download ---------- */
   function shareCode() { const a = new Uint8Array(10); crypto.getRandomValues(a); return Array.from(a, (v) => 'abcdefghijkmnpqrstuvwxyz23456789'[v % 32]).join(''); }
   function shareLink() { return location.origin + '/f/' + S.share.code; }
@@ -291,7 +325,8 @@
         await put('strip.jpg', stripBlob, 'image/jpeg');
         if (need() > 1) { const g = makeGif(); if (g) await put('anim.gif', g, 'image/gif'); }
         if (S.share === sh) $('qrSt').textContent = 'QR siap di-scan. Link berlaku 14 hari.';
-      } catch (e) { if (S.share === sh) $('qrSt').textContent = 'Gagal upload untuk QR. Coba matikan lalu nyalakan lagi.'; }
+        if (KIOSK && S.share === sh && done()) kioskShow(true);
+      } catch (e) { if (S.share === sh) $('qrSt').textContent = 'Gagal upload untuk QR. Coba matikan lalu nyalakan lagi.'; if (KIOSK && done()) kioskShow(false); }
     }, 1500);
   }
 
@@ -907,6 +942,7 @@
 
   (() => { const d = new Date(); $('tSub').value = [d.getDate(), d.getMonth() + 1, d.getFullYear()].map((v) => String(v).padStart(2, '0')).join('.') + '  ·  triawanbigwanto.vercel.app'; })();
   try { if (localStorage.getItem('booth:qr') === '1') { $('qrOn').checked = true; S.share = { code: shareCode(), meta: false }; } } catch (e) {}
+  if (KIOSK && !S.share) S.share = { code: shareCode(), meta: false };
   renderBg(); renderStk(); sizeView(); compose(); updateUI(); loop(); duoInit(); eventInit();
   if (document.fonts && document.fonts.load) document.fonts.load('900 60px Archivo').then(compose).catch(() => {});
 })();

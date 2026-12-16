@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
-<link rel="stylesheet" href="/assets/css/booth.css?v=20261216a">
+<link rel="stylesheet" href="/assets/css/booth.css?v=20261216b">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -33,7 +33,7 @@
   <div class="intro">
     <div class="intro-txt">
       <h1>Photo<span>booth</span></h1>
-      <p>Pilih layout, gaya, lalu tekan tombol foto (atau klik booth-nya). Kamera menghitung mundur 3 detik untuk tiap pose. Efek, background, dan stiker diproses langsung di browser.</p>
+      <p>Pilih layout, gaya, lalu tekan tombol foto (atau klik booth-nya). Kamera menghitung mundur sebelum tiap pose. Efek, background, dan stiker diproses langsung di browser.</p>
     </div>
     <div class="b3d">
       <canvas id="b3d" role="img" aria-label="Model 3D photobooth kayu di atas tripod. Bisa diputar, dan diklik untuk mulai foto."></canvas>
@@ -181,12 +181,26 @@
   </div>
 </main>
 
+<div class="kres" id="kRes" hidden role="dialog" aria-label="Hasil foto">
+  <div class="kres-in">
+    <img id="kImg" alt="Hasil foto kamu">
+    <div class="kres-side">
+      <p class="kres-k">Fotomu sudah jadi!</p>
+      <h2>Scan buat<br>ambil fotonya</h2>
+      <canvas id="kQr" width="10" height="10" aria-label="QR untuk mengambil foto"></canvas>
+      <p class="kres-s" id="kSt">Simpan di HP kamu: foto, GIF, semuanya.</p>
+      <button class="btn primary kres-done" type="button" id="kDone">Selesai</button>
+      <p class="kres-c" id="kCount"></p>
+    </div>
+  </div>
+</div>
+<button class="kfs" type="button" id="kFs" hidden>Layar penuh</button>
 <footer class="foot"><span>© 2026 Triawan Bigwanto · Bandung</span><span><a href="/privasi">Privasi</a> · <a href="/">Halaman utama →</a></span></footer>
 <script src="/assets/js/kirim.js?v=20261215b"></script>
 <script src="/assets/js/vend-gifqr.js?v=20261215"></script>
 <script src="/assets/js/faces.js?v=20261215b"></script>
 <script src="/assets/js/bgseg.js?v=20261215b"></script>
-<script src="/assets/js/booth.js?v=20261216a"></script>
+<script src="/assets/js/booth.js?v=20261216b"></script>
 <script type="module" src="/assets/js/booth3d.js?v=20261212c"></script>
 </body>
 </html>
