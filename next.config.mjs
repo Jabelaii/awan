@@ -33,6 +33,8 @@ const NOINDEX = [{"key": "X-Robots-Tag", "value": "noindex, nofollow"}, {"key": 
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // Tailwind hanya dipakai dashboard /admin (app/admin/admin.css)
+  turbopack: { rules: { '*.css': { loaders: ['@tailwindcss/turbopack'] } } },
   async redirects() {
     return [{"source": "/marimba", "destination": "/playground/marimba", "permanent": true}, {"source": "/photobooth", "destination": "/playground/photobooth", "permanent": true}, {"source": "/dunia", "destination": "/playground/dunia", "permanent": true}];
   },

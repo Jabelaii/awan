@@ -1,12 +1,14 @@
 import { handleUpload } from '@vercel/blob/client';
 import { list } from '@vercel/blob';
 import { timingSafeEqual } from 'node:crypto';
+import { sessionFromCookieHeader } from '../../lib/auth.js';
 
 const TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif', 'image/gif', 'video/mp4', 'video/webm', 'video/quicktime'];
 const MAX = 50 * 1024 * 1024;   // 50 MB per file
 const DAILY = 400;              // batas file per app/jenis per hari
 const ORIGIN = /^(https:\/\/(triawanbigwanto\.vercel\.app|awan-[a-z0-9]+-triawan-bigwanto\.vercel\.app)|http:\/\/localhost:\d+)$/;
 const DUO = /^duo\/[a-z0-9]{10}\/(?:[ab]-[1-4]\.jpg|meta\.json)$/;
+const MEDIA = /^media\/[a-z0-9-]{3,80}\.(jpg|png|webp|mp4|webm)$/;
 const FRAME = /^frames\/custom\/(?:single|strip|grid|strip4|polaroid)_[a-z0-9-]{2,40}\.(png|jpg)$/;
 const SHARE = /^share\/[a-z0-9]{10}\/(?:strip\.jpg|anim\.gif|meta\.json)$/;
 const NAME = /^(efek|photobooth)\/(before|after)\/(\d{4}-\d{2}-\d{2})\/[a-z0-9-]{1,80}\.(png|jpg|webp|heic|gif|mp4|webm|mov)$/;
@@ -21,6 +23,13 @@ export default async function handler(req, res) {
       body: req.body,
       request: req,
       onBeforeGenerateToken: async (pathname, clientPayload) => {
+        if (MEDIA.test(pathname)) {
+          // foto/video proyek dari dashboard /admin: hanya admin yang sudah masuk
+          if (!sessionFromCookieHeader(req.headers.cookie)) throw new Error('Belum masuk');
+          const ext = pathname.split('.').pop();
+          const video = ext === 'mp4' || ext === 'webm';
+          return { allowedContentTypes: [video ? 'video/' + ext : ext === 'jpg' ? 'image/jpeg' : 'image/' + ext], maximumSizeInBytes: (video ? 60 : 8) * 1024 * 1024, addRandomSuffix: false, allowOverwrite: false, validUntil: Date.now() + 15 * 60 * 1000 };
+        }
         if (FRAME.test(pathname)) {
           // frame custom: hanya admin (kunci dikirim lewat clientPayload)
           const key = process.env.EFEK_ADMIN_KEY || '', got = String(clientPayload || '');

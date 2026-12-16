@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+/* Token warna gaya shadcn/ui, disesuaikan dengan aawan.xyz (hitam, off-white, aksen biru) */
+@theme {
+  --color-background: #0B0B0C;
+  --color-foreground: #ECEAE4;
+  --color-card: #131316;
+  --color-muted: #1C1C21;
+  --color-muted-foreground: #9A978F;
+  --color-border: #2A2A31;
+  --color-input: #2A2A31;
+  --color-primary: #ECEAE4;
+  --color-primary-foreground: #0B0B0C;
+  --color-accent: #4D7CFF;
+  --color-destructive: #F0605D;
+  --color-success: #57C785;
+  --radius-lg: 0.75rem;
+  --font-sans: "Archivo", ui-sans-serif, system-ui, sans-serif;
+}
+
+html, body { background: var(--color-background); color: var(--color-foreground); }
+body { font-family: var(--font-sans); -webkit-font-smoothing: antialiased; }
+::selection { background: var(--color-accent); color: white; }
