@@ -3,7 +3,7 @@ import { headers } from 'next/headers';
 export const metadata = { robots: { index: false, follow: true }, icons: { icon: '/assets/img/favicon-v2.svg' } };
 
 export default async function CvLayout({ children }) {
-  await headers(); // render per request supaya script dapat nonce CSP
+  const nonce = (await headers()).get('x-nonce') || undefined; // render per request supaya script dapat nonce CSP
   return (
     <html lang="id">
       <head>
@@ -11,6 +11,7 @@ export default async function CvLayout({ children }) {
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" />
         <link rel="stylesheet" href="/assets/css/cv.css?v=20261216" />
+        <script defer src="/_vercel/insights/script.js" nonce={nonce} />
       </head>
       <body>{children}</body>
     </html>
