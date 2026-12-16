@@ -791,7 +791,7 @@
   function artImg(f) {
     if (artImgs[f.src]) return artImgs[f.src];
     const im = new Image(); im.onload = () => { if (S.art === f) compose(); };
-    im.src = '/assets/frames/' + f.src; artImgs[f.src] = im; return im;
+    im.src = f.url || '/assets/frames/' + f.src; artImgs[f.src] = im; return im;
   }
   function renderArt() {
     const el = $('cArt'); el.textContent = '';
@@ -803,7 +803,7 @@
     list.forEach((f) => {
       const b = document.createElement('button'); b.type = 'button';
       b.setAttribute('aria-pressed', String(S.art === f));
-      const th = document.createElement('img'); th.src = '/assets/frames/thumb/' + f.src.replace(/\.png$/, '.jpg'); th.alt = ''; th.loading = 'lazy'; th.decoding = 'async';
+      const th = document.createElement('img'); th.src = f.thumb || '/assets/frames/thumb/' + f.src.replace(/\.png$/, '.jpg'); th.alt = ''; th.loading = 'lazy'; th.decoding = 'async';
       const nm = document.createElement('span'); nm.textContent = f.name;
       b.title = f.name; b.appendChild(th); b.appendChild(nm);
       b.addEventListener('click', () => {
@@ -815,10 +815,16 @@
       el.appendChild(b);
     });
   }
-  fetch('/assets/frames/frames.json?v=' + Date.now().toString(36).slice(0, -4))
-    .then((r) => r.json()).then((j) => { ART = (j.frames || []).filter((f) => f.src && LAYOUTS[f.layout]); if (S.duo && S.duo.artSrc) S.art = ART.find((f) => f.src === S.duo.artSrc) || null;
-      if (S.evArt) S.art = ART.find((f) => f.src === S.evArt) || S.art; renderArt(); compose(); })
-    .catch(() => {});
+  Promise.all([
+    fetch('/assets/frames/frames.json?v=' + Date.now().toString(36).slice(0, -4)).then((r) => r.json()).catch(() => ({ frames: [] })),
+    fetch('/api/frames').then((r) => (r.ok ? r.json() : { frames: [] })).catch(() => ({ frames: [] })),
+  ]).then(([a, b]) => {
+    // frame custom (upload dari admin) tampil paling depan
+    ART = (b.frames || []).concat(a.frames || []).filter((f) => f.src && LAYOUTS[f.layout]);
+    if (S.duo && S.duo.artSrc) S.art = ART.find((f) => f.src === S.duo.artSrc) || null;
+    if (S.evArt) S.art = ART.find((f) => f.src === S.evArt) || S.art;
+    renderArt(); compose();
+  });
 
   /* ---------- kontrol ---------- */
   function chips(id, key, after) {

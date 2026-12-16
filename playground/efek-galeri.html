@@ -61,6 +61,11 @@ input{font:inherit;background:transparent;color:var(--fg);border:1px solid var(-
 .ubar{width:180px;height:8px;border-radius:99px;background:#1f1f24;overflow:hidden}.ubar i{display:block;height:100%;background:var(--acc);width:0}
 .usage .btn{padding:6px 12px;font-size:12px}
 .sess .zip{background:none;border:1px solid var(--line);color:var(--fg);border-radius:99px;padding:3px 10px;font:inherit;font-size:12px;cursor:pointer;margin-left:8px}
+.tpl{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.tpl a{font-size:13px;padding:6px 12px;border:1px solid var(--line);border-radius:99px;color:var(--fg);text-decoration:none}
+#frForm{border:1px solid var(--line);border-radius:14px;padding:18px;margin:0 0 18px;background:#121215}
+.frprev{display:flex;gap:16px;align-items:flex-start;margin:10px 0}.frprev canvas{max-height:220px;max-width:180px;border-radius:6px;background:repeating-conic-gradient(#2a2a30 0 25%,#1c1c21 0 50%) 0 0/16px 16px}
+#fCheck{font-size:13px;line-height:1.7}#fCheck .ok{color:#7BE495}#fCheck .no{color:#FF8A80}
+#frList .it img{aspect-ratio:auto;object-fit:contain;max-height:260px;background:repeating-conic-gradient(#2a2a30 0 25%,#1c1c21 0 50%) 0 0/16px 16px}
 </style>
 </head>
 <body>
@@ -70,11 +75,28 @@ input{font:inherit;background:transparent;color:var(--fg);border:1px solid var(-
   <p class="sub">File asli (before) dan hasil (after) dari Jendela Efek dan Photobooth. Hanya bisa dibuka pakai kunci admin.</p>
   <form id="f"><input id="k" type="password" placeholder="Kunci admin" autocomplete="current-password" required><button class="btn p" type="submit">Buka</button><span id="msg"></span></form>
   <div class="bar" id="tools" hidden style="margin-top:14px">
-    <div class="seg" id="sApp"><button type="button" data-v="efek" aria-pressed="true">Jendela Efek</button><button type="button" data-v="photobooth" aria-pressed="false">Photobooth</button><button type="button" data-v="event" aria-pressed="false">Event</button></div>
+    <div class="seg" id="sApp"><button type="button" data-v="efek" aria-pressed="true">Jendela Efek</button><button type="button" data-v="photobooth" aria-pressed="false">Photobooth</button><button type="button" data-v="event" aria-pressed="false">Event</button><button type="button" data-v="frame" aria-pressed="false">Frame</button></div>
     <select id="evFilter" hidden aria-label="Filter event"><option value="">Semua foto</option></select>
     <div class="seg" id="sKind"><button type="button" data-v="all" aria-pressed="true">Semua</button><button type="button" data-v="before" aria-pressed="false">Before</button><button type="button" data-v="after" aria-pressed="false">After</button></div><button class="btn" id="more" type="button" hidden>Muat lagi</button><button class="btn" id="zipAll" type="button">Unduh ZIP</button><button class="btn" id="out" type="button">Kunci lagi</button></div>
   <div class="usage" id="usage" hidden><div class="ubar"><i id="uFill"></i></div><span id="uTxt"></span><button class="btn" id="clean" type="button">Bersihkan file lama</button></div>
   <div class="grid" id="g"></div>
+  <section id="frPanel" hidden>
+    <div class="evhead"><h2>Frame photobooth</h2></div>
+    <p class="sub">Upload PNG frame buatanmu. Ukuran harus pas dengan template dan area foto harus transparan. Frame langsung muncul di photobooth.</p>
+    <div class="tpl" id="frTpl"></div>
+    <form id="frForm">
+      <div class="fg">
+        <label>Layout<select id="fLayout"><option value="strip">Strip 3 · 600×1560</option><option value="grid">Grid 4 · 1080×1350</option><option value="single">1 foto · 1080×1350</option><option value="strip4">Strip 4 · 600×1960</option><option value="polaroid">Polaroid · 1080×1300</option></select></label>
+        <label>Nama frame<input id="fName" maxlength="40" required placeholder="Kucing oren"></label>
+        <label>Warna tulisan<select id="fInk"><option value="#111114">Hitam</option><option value="#ECEAE4">Putih</option><option value="#4D7CFF">Biru</option><option value="#C2185B">Pink tua</option><option value="#7A4E00">Cokelat</option></select></label>
+        <label>File PNG<input id="fFile" type="file" accept="image/png" required></label>
+      </div>
+      <div class="ck"><label><input type="checkbox" id="fText" checked> Tulisan otomatis muncul di frame ini</label></div>
+      <div class="frprev"><canvas id="fPrev" width="10" height="10"></canvas><div id="fCheck"></div></div>
+      <div class="bar"><button class="btn p" type="submit" id="fUpBtn" disabled>Upload frame</button><span id="frMsg"></span></div>
+    </form>
+    <div class="grid" id="frList"></div>
+  </section>
   <section id="evPanel" hidden>
     <div class="evhead"><h2>Event photobooth</h2><button class="btn p" type="button" id="evNew">+ Event baru</button></div>
     <p class="sub">Bikin link photobooth khusus acara. Frame, tulisan, dan gaya bisa dikunci. Foto dari link event bisa difilter di tab Photobooth.</p>
@@ -105,6 +127,7 @@ input{font:inherit;background:transparent;color:var(--fg);border:1px solid var(-
 <script src="/assets/js/bgseg.js?v=20261215b"></script>
 <script src="/assets/js/faces.js?v=20261215b"></script>
 <script src="/assets/js/vend-zip.js?v=20261215"></script>
-<script src="/assets/js/efek-galeri.js?v=20261215e"></script>
+<script src="/assets/js/blob-up.js?v=20261215"></script>
+<script src="/assets/js/efek-galeri.js?v=20261216a"></script>
 </body>
 </html>

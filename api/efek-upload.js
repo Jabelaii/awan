@@ -1,11 +1,13 @@
 import { handleUpload } from '@vercel/blob/client';
 import { list } from '@vercel/blob';
+import { timingSafeEqual } from 'node:crypto';
 
 const TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif', 'image/gif', 'video/mp4', 'video/webm', 'video/quicktime'];
 const MAX = 50 * 1024 * 1024;   // 50 MB per file
 const DAILY = 400;              // batas file per app/jenis per hari
 const ORIGIN = /^(https:\/\/(triawanbigwanto\.vercel\.app|awan-[a-z0-9]+-triawan-bigwanto\.vercel\.app)|http:\/\/localhost:\d+)$/;
 const DUO = /^duo\/[a-z0-9]{10}\/(?:[ab]-[1-4]\.jpg|meta\.json)$/;
+const FRAME = /^frames\/custom\/(?:single|strip|grid|strip4|polaroid)_[a-z0-9-]{2,40}\.(png|jpg)$/;
 const SHARE = /^share\/[a-z0-9]{10}\/(?:strip\.jpg|anim\.gif|meta\.json)$/;
 const NAME = /^(efek|photobooth)\/(before|after)\/(\d{4}-\d{2}-\d{2})\/[a-z0-9-]{1,80}\.(png|jpg|webp|heic|gif|mp4|webm|mov)$/;
 
@@ -18,7 +20,14 @@ export default async function handler(req, res) {
     const out = await handleUpload({
       body: req.body,
       request: req,
-      onBeforeGenerateToken: async (pathname) => {
+      onBeforeGenerateToken: async (pathname, clientPayload) => {
+        if (FRAME.test(pathname)) {
+          // frame custom: hanya admin (kunci dikirim lewat clientPayload)
+          const key = process.env.EFEK_ADMIN_KEY || '', got = String(clientPayload || '');
+          if (key.length < 8 || got.length !== key.length || !timingSafeEqual(Buffer.from(got), Buffer.from(key))) throw new Error('Kunci salah');
+          const png = pathname.endsWith('.png');
+          return { allowedContentTypes: [png ? 'image/png' : 'image/jpeg'], maximumSizeInBytes: png ? 8 * 1024 * 1024 : 512 * 1024, addRandomSuffix: false, allowOverwrite: true, validUntil: Date.now() + 10 * 60 * 1000 };
+        }
         if (SHARE.test(pathname)) {
           const ext = pathname.split('.').pop();
           return {
