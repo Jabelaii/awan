@@ -1,0 +1,37 @@
+import { headers } from 'next/headers';
+import { getSite } from '../../lib/site';
+
+export const viewport = { themeColor: '#ECEAE4', width: 'device-width', initialScale: 1, viewportFit: 'cover' };
+
+export async function generateMetadata() {
+  const s = await getSite();
+  const url = 'https://triawanbigwanto.vercel.app/';
+  return {
+    title: s.meta.title,
+    description: s.meta.description,
+    authors: [{ name: 'Triawan Bigwanto' }],
+    alternates: { canonical: url },
+    openGraph: { type: 'website', url, title: s.meta.title, description: s.meta.ogDescription, images: [{ url: 'https://triawanbigwanto.vercel.app/assets/img/og.jpg', width: 1200, height: 630 }] },
+    twitter: { card: 'summary_large_image', images: ['https://triawanbigwanto.vercel.app/assets/img/og.jpg'] },
+    icons: { icon: [{ url: '/assets/img/favicon-v2.svg', type: 'image/svg+xml' }, { url: '/assets/img/favicon-32-v2.png', sizes: '32x32', type: 'image/png' }], apple: '/assets/img/apple-touch-icon-v2.png' },
+  };
+}
+
+export default async function SiteLayout({ children }) {
+  const nonce = (await headers()).get('x-nonce') || undefined;
+  return (
+    <html lang="id">
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" />
+        <link rel="stylesheet" href="/assets/css/main.css?v=20261212" />
+        <script defer src="/_vercel/insights/script.js" nonce={nonce} />
+      </head>
+      <body>
+        {children}
+        <script src="/assets/js/main.js?v=20261216" nonce={nonce} />
+      </body>
+    </html>
+  );
+}

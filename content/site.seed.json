@@ -1,0 +1,69 @@
+{
+  "v": 1,
+  "meta": {
+    "title": "Triawan Bigwanto · Shopify & WordPress Developer",
+    "description": "Triawan Bigwanto (Awan), Shopify & WordPress developer di Bandung. Mengubah desain Figma jadi toko online lengkap dengan fitur custom.",
+    "ogDescription": "Shopify & WordPress developer di Bandung. Tema custom, fitur custom, sampai konfigurator 3D."
+  },
+  "hero": {
+    "year": "Portofolio — 2026",
+    "status": "Terbuka untuk full-time / remote",
+    "firstName": "Triawan",
+    "lastName": "Bigwanto",
+    "tagline": "Shopify & WordPress developer di Bandung.",
+    "ticker": ["Terbuka untuk full-time / remote", "Bandung, WIB", "Shopify & WordPress Developer"],
+    "cvUrl": "/assets/Triawan-Bigwanto-CV.pdf"
+  },
+  "about": {
+    "label": "Siapa saya",
+    "photo": "/assets/media/awan.jpg",
+    "photoAlt": "Foto Triawan Bigwanto (Awan)",
+    "caption": "Awan · Bandung · Itenas 2024",
+    "text": "Saya Awan, web developer dari Bandung, lulusan Teknik Informatika Itenas. Sehari-hari saya mengubah desain Figma menjadi toko online di Shopify dan WordPress, lengkap dengan fitur custom yang dibutuhkan brand-nya. Di luar itu, saya sedang mendalami 3D di web lewat Three.js, shader, dan WebAR, sambil belajar game development di Roblox.",
+    "skills": [
+      { "label": "E-commerce", "items": "Shopify, Liquid, OS 2.0, Metafields, Shopify CLI, WordPress, WooCommerce, tema & plugin custom" },
+      { "label": "Stack", "items": "PHP, JavaScript, TypeScript, React, Vue, Next.js, Laravel, Node.js, Tailwind, REST API" },
+      { "label": "Server & 3D", "items": "Ubuntu, Nginx, PHP-FPM, MariaDB, Redis, Three.js, WebAR" }
+    ]
+  },
+  "experience": {
+    "label": "Tempat saya kerja",
+    "items": [
+      { "role": "Web Developer", "company": "WAITWHATWEB!", "period": "Jan 2023 — sekarang" },
+      { "role": "Creative Developer", "company": "Bytehatch", "period": "Jun 2023 — sekarang" },
+      { "role": "Mobile App Intern", "company": "Jabar Digital Service", "period": "Mei — Agu 2021" }
+    ]
+  },
+  "projects": {
+    "label": "Proyek pilihan",
+    "items": [
+      { "tags": "Shopify · Liquid · OS 2.0", "title": "Teenage Death Star", "desc": "Toko merch resmi band. Tema Ella, tapi semua section dibangun manual, plus metafields untuk detail produk.", "linkText": "Kunjungi toko ↗", "url": "https://teenagedeathstar.com/", "video": "/assets/media/tds.mp4", "poster": "/assets/media/tds.jpg", "alt": "Animasi halaman-halaman situs Teenage Death Star" },
+      { "tags": "WooCommerce · Plugin custom · Three.js", "title": "Hijack Shuffle", "desc": "Proyek favorit saya. Pembeli bisa ngedesain sandalnya sendiri dalam 3D sebelum checkout. Saya bikin sebagai plugin WordPress, dipakai di hijacksandals.com.", "linkText": "Coba Shuffle ↗", "url": "https://hijacksandals.com/", "video": "/assets/media/shuffle.mp4", "poster": "/assets/media/shuffle.jpg", "alt": "Animasi konfigurator 3D Hijack Shuffle" },
+      { "tags": "WordPress · WooCommerce", "title": "SYMA. Utilized", "desc": "Halaman kolaborasi SYMA x Alipjon x Impact Table Circle: model 3D tote yang bisa diputar, mode tote/sling, slider intip isi tas, dan kalkulator kapasitas. Semuanya saya yang bikin.", "linkText": "Kunjungi toko ↗", "url": "https://symautilized.com/syma-x-alipjon-x-impact-table-circle/", "video": "/assets/media/syma.mp4", "poster": "/assets/media/syma.jpg", "alt": "Animasi halaman produk tote bag SYMA" },
+      { "tags": "WebAR · Three.js · Kamera browser", "title": "WebAR Microverse", "desc": "Tujuh titik AR untuk event Microverse di Bandung, Indramayu, dan Sukabumi. Kamera HP langsung terbuka di browser tanpa install aplikasi, model 3D muncul di atas kamera, lalu pengunjung bisa merekam dan membagikan videonya.", "linkText": "Coba 7 AR-nya ↗", "url": "/playground/ar", "video": "/assets/media/ar.mp4", "poster": "/assets/media/ar.jpg", "alt": "Rekaman 7 titik AR Microverse di lokasi event, berurutan dari 01 sampai 07" }
+    ]
+  },
+  "brands": {
+    "intro": "Brand lain yang saya tangani bersama tim WAITWHATWEB!",
+    "items": [
+      { "name": "OSIM Indonesia", "tag": "Shopify · pop-up bertingkat", "note": "Tampilan penuh pop-up bertingkat, di mana pop-up bisa membuka pop-up lain. Saya pastikan semuanya tetap mulus dibuka dan ditutup, termasuk di HP.", "url": "https://osim.id/" },
+      { "name": "Zippo Indonesia", "tag": "Shopify · standar brand global", "note": "Toko resmi Indonesia yang dibangun mengikuti template dan panduan dari Zippo pusat.", "url": "https://zippo.co.id/" },
+      { "name": "WakaiGo", "tag": "Shopify · app diskon custom", "note": "Saya bikin app Shopify sendiri untuk mengatur diskon produk, jadi promo bisa diatur sesuai kebutuhan toko.", "url": "https://wakaigo.com/" },
+      { "name": "Brasov", "tag": "Shopify · Figma → toko jadi", "note": "Dari desain Figma sampai toko siap jualan, saya kerjakan semuanya.", "url": "https://brasovindonesia.com/" },
+      { "name": "Arei Outdoor Gear", "tag": "WordPress · katalog besar", "note": "Toko dengan banyak kategori. Saya pegang filter produk, integrasi ongkir, sampai kecepatan situsnya.", "url": "https://areioutdoorgear.co.id/" },
+      { "name": "Grimloc", "tag": "WordPress · pre-order reseller", "note": "Sistem pre-order khusus reseller, lengkap dengan minimum order (MOQ) dan pembelian grosir.", "url": "https://grimlocstore.id/" },
+      { "name": "Cartenz Tactical", "tag": "WordPress · tampilan baru", "note": "Saya segarkan tampilan tokonya supaya lebih modern, rapi, dan enak dijelajahi.", "url": "https://cartenztactical.com/" }
+    ]
+  },
+  "playgroundBand": "Kalau lagi iseng",
+  "contact": {
+    "label": "Kontak · Terbuka untuk full-time & remote",
+    "email": "triawanb28@gmail.com",
+    "links": [
+      { "label": "WhatsApp ↗", "url": "https://wa.me/6285294844878" },
+      { "label": "LinkedIn ↗", "url": "https://www.linkedin.com/in/triawanbigwanto/" },
+      { "label": "Instagram ↗", "url": "https://www.instagram.com/triawanb_/" }
+    ]
+  },
+  "footer": { "coords": "6.9175° S, 107.6191° E — Dibikin di Bandung" }
+}

@@ -63,3 +63,6 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: String((e && e.message) || e) });
   }
 }
+
+// file besar dialirkan langsung (tanpa batas 4 MB Next.js)
+export const config = { api: { responseLimit: false } };

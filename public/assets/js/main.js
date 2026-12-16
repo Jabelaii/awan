@@ -11,6 +11,7 @@
   if (clock) { tick(); setInterval(tick, 1000); }
 
   var btn = document.getElementById('copy');
+  var mailEl = document.querySelector('.mail'), mail = mailEl ? mailEl.getAttribute('href').replace(/^mailto:/, '') : 'triawanb28@gmail.com';
   if (btn) {
     var t;
     btn.addEventListener('click', function () {
@@ -20,9 +21,9 @@
         t = setTimeout(function () { btn.textContent = 'Salin email'; }, 1800);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText('triawanb28@gmail.com').then(done, function () { location.href = 'mailto:triawanb28@gmail.com'; });
+        navigator.clipboard.writeText(mail).then(done, function () { location.href = 'mailto:' + mail; });
       } else {
-        location.href = 'mailto:triawanb28@gmail.com';
+        location.href = 'mailto:' + mail;
       }
     });
   }
