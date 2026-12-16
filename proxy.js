@@ -6,12 +6,12 @@ export function proxy(request) {
   const dev = process.env.NODE_ENV === 'development';
   const csp = [
     "default-src 'self'",
-    `script-src 'self' 'nonce-${nonce}'${dev ? " 'unsafe-eval'" : ''}`,
+    `script-src 'self' 'nonce-${nonce}' https://www.googletagmanager.com${dev ? " 'unsafe-eval'" : ''}`,
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
-    "img-src 'self' data: blob: https://*.blob.vercel-storage.com https://avatars.githubusercontent.com",
+    "img-src 'self' data: blob: https://*.blob.vercel-storage.com https://avatars.githubusercontent.com https://*.google-analytics.com https://*.googletagmanager.com https://www.google.com",
     "media-src 'self' blob: https://*.blob.vercel-storage.com",
-    "connect-src 'self' blob: https://vercel.com https://blob.vercel-storage.com https://*.blob.vercel-storage.com",
+    "connect-src 'self' blob: https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://www.google.com https://vercel.com https://blob.vercel-storage.com https://*.blob.vercel-storage.com",
     "frame-ancestors 'none'",
     "base-uri 'self'",
     "form-action 'self' https://github.com",

@@ -27,6 +27,7 @@ export default async function SiteLayout({ children }) {
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" />
         <link rel="stylesheet" href="/assets/css/main.css?v=20261212" />
         <script defer src="/_vercel/insights/script.js" nonce={nonce} />
+        <script src="/assets/js/gtm.js" async nonce={nonce} />
       </head>
       <body>
         {children}
