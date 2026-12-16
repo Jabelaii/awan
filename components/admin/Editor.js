@@ -11,6 +11,7 @@ const SECTIONS = [
   ['proyek', 'Proyek'],
   ['brand', 'Brand lain'],
   ['playground', 'Playground'],
+  ['cv', 'CV'],
   ['kontak', 'Kontak & SEO'],
   ['riwayat', 'Riwayat'],
 ];
@@ -40,10 +41,10 @@ function slug(t) { return String(t || 'file').toLowerCase().normalize('NFKD').re
 function MediaField({ label, value, onChange, kind }) {
   const [busy, setBusy] = useState(0), [err, setErr] = useState('');
   const ref = useRef(null);
-  const accept = kind === 'video' ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp';
+  const accept = kind === 'video' ? 'video/mp4,video/webm' : kind === 'pdf' ? 'application/pdf' : 'image/jpeg,image/png,image/webp';
   async function pick(e) {
     const f = e.target.files[0]; e.target.value = ''; if (!f) return;
-    const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm' }[f.type];
+    const ext = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp', 'video/mp4': 'mp4', 'video/webm': 'webm', 'application/pdf': 'pdf' }[f.type];
     if (!ext) { setErr('Format tidak didukung.'); return; }
     setErr(''); setBusy(1);
     try {
@@ -58,13 +59,13 @@ function MediaField({ label, value, onChange, kind }) {
       <Label>{label}</Label>
       <div className="flex gap-3">
         <div className="grid h-20 w-28 shrink-0 place-items-center overflow-hidden rounded-md border border-border bg-muted">
-          {value ? (kind === 'video' ? <video src={value} muted playsInline className="h-full w-full object-cover" /> : <img src={value} alt="" className="h-full w-full object-cover" />) : <ImageUp className="text-muted-foreground" />}
+          {value && kind === 'pdf' ? <span className="text-xs font-semibold text-muted-foreground">PDF</span> : value ? (kind === 'video' ? <video src={value} muted playsInline className="h-full w-full object-cover" /> : <img src={value} alt="" className="h-full w-full object-cover" />) : <ImageUp className="text-muted-foreground" />}
         </div>
         <div className="flex flex-1 flex-col gap-2">
-          <Input value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder={kind === 'video' ? '/assets/media/....mp4' : '/assets/media/....jpg'} />
+          <Input value={value || ''} onChange={(e) => onChange(e.target.value)} placeholder={kind === 'video' ? '/assets/media/....mp4' : kind === 'pdf' ? '/assets/....pdf' : '/assets/media/....jpg'} />
           <div className="flex items-center gap-2">
             <Button type="button" variant="outline" size="sm" onClick={() => ref.current.click()} disabled={!!busy}>
-              {busy ? <><Loader2 className="animate-spin" />{busy}%</> : <><ImageUp />Upload {kind === 'video' ? 'video' : 'gambar'}</>}
+              {busy ? <><Loader2 className="animate-spin" />{busy}%</> : <><ImageUp />Upload {kind === 'video' ? 'video' : kind === 'pdf' ? 'PDF' : 'gambar'}</>}
             </Button>
             {value ? <Button type="button" variant="ghost" size="sm" onClick={() => onChange('')}>Kosongkan</Button> : null}
             <input ref={ref} type="file" accept={accept} hidden onChange={pick} />
@@ -237,7 +238,7 @@ export default function Editor({ initial, me, storage }) {
           <h1 className="hidden text-sm font-semibold md:block">{SECTIONS.find((s) => s[0] === tab)[1]}</h1>
           <div className="flex-1" />
           {state.s === 'err' ? <Badge tone="warn">{state.msg}</Badge> : state.s === 'ok' ? <Badge tone="success"><Check className="size-3" />{state.msg}</Badge> : dirty ? <Badge tone="accent">Belum disimpan</Badge> : null}
-          <Button asChild="a" href={tab === 'playground' ? '/playground' : '/'} target="_blank" rel="noopener" variant="outline" size="sm"><ExternalLink />Lihat website</Button>
+          <Button asChild="a" href={tab === 'playground' ? '/playground' : tab === 'cv' ? '/cv' : '/'} target="_blank" rel="noopener" variant="outline" size="sm"><ExternalLink />Lihat website</Button>
           <Button onClick={save} disabled={!dirty || state.s === 'saving' || !storage} size="sm" variant="accent">{state.s === 'saving' ? <Loader2 className="animate-spin" /> : <Save />}Simpan</Button>
         </header>
 
@@ -347,6 +348,57 @@ export default function Editor({ initial, me, storage }) {
                     <MediaField label="Thumbnail" kind="image" value={x.image} onChange={(v) => set('image', v)} />
                     <Field label="Teks alternatif thumbnail" value={x.alt} onChange={(v) => set('alt', v)} />
                   </>} />
+              </Section>
+            </>
+          )}
+
+          {tab === 'cv' && (
+            <>
+              <Section title="Tombol unduh CV" desc="Link CV di homepage. Bisa PDF yang di-upload (misalnya ekspor dari Figma), atau halaman /cv yang dibuat dari data di bawah.">
+                <MediaField label="Link CV" kind="pdf" value={data.hero.cvUrl} onChange={up(['hero', 'cvUrl'])} />
+                <div className="flex flex-wrap gap-2">
+                  <Button type="button" size="sm" variant={data.hero.cvUrl === '/cv' ? 'accent' : 'outline'} onClick={() => up(['hero', 'cvUrl'])('/cv')}>Pakai halaman /cv</Button>
+                  <Button asChild="a" href="/cv" target="_blank" rel="noopener" size="sm" variant="ghost"><ExternalLink />Buka /cv (cetak jadi PDF)</Button>
+                </div>
+                <p className="text-xs text-muted-foreground">Perubahan di bawah tampil di /cv setelah disimpan. File PDF yang di-upload tidak ikut berubah.</p>
+              </Section>
+              <Section title="Identitas & ringkasan">
+                <div className="grid gap-4 sm:grid-cols-2">{f(['cv', 'name'], 'Nama')}{f(['cv', 'role'], 'Posisi')}</div>
+                <MediaField label="Foto" kind="image" value={data.cv.photo} onChange={up(['cv', 'photo'])} />
+                {f(['cv', 'summary'], 'Ringkasan', { multiline: true, rows: 5 })}
+              </Section>
+              <Section title="Pengalaman kerja" desc="Satu baris = satu poin.">
+                <ListEditor items={data.cv.experience} onChange={up(['cv', 'experience'])} make={() => ({ role: '', company: '', meta: '', period: '', bullets: [] })} title={(x) => [x.role, x.company].filter(Boolean).join(' · ')} addLabel="Tambah pengalaman"
+                  render={(x, set) => <>
+                    <div className="grid gap-4 sm:grid-cols-2"><Field label="Posisi" value={x.role} onChange={(v) => set('role', v)} /><Field label="Periode" value={x.period} onChange={(v) => set('period', v)} placeholder="Jan 2023 – Sekarang" /></div>
+                    <div className="grid gap-4 sm:grid-cols-2"><Field label="Perusahaan" value={x.company} onChange={(v) => set('company', v)} /><Field label="Keterangan" value={x.meta} onChange={(v) => set('meta', v)} placeholder="Penuh Waktu · Bandung" /></div>
+                    <Field label="Poin-poin" multiline rows={7} value={(x.bullets || []).join('\n')} onChange={(v) => set('bullets', v.split('\n'))} />
+                  </>} />
+              </Section>
+              <Section title="Proyek pilihan">
+                <ListEditor items={data.cv.projects} onChange={up(['cv', 'projects'])} make={() => ({ name: '', url: '', tags: '', desc: '' })} title={(x) => x.name} addLabel="Tambah proyek"
+                  render={(x, set) => <>
+                    <div className="grid gap-4 sm:grid-cols-2"><Field label="Nama (domain)" value={x.name} onChange={(v) => set('name', v)} /><Field label="Link" value={x.url} onChange={(v) => set('url', v)} placeholder="https://..." /></div>
+                    <Field label="Teknologi" value={x.tags} onChange={(v) => set('tags', v)} placeholder="Shopify · Liquid" />
+                    <Field label="Deskripsi" multiline rows={2} value={x.desc} onChange={(v) => set('desc', v)} />
+                  </>} />
+              </Section>
+              <Section title="Kontak">
+                <ListEditor items={data.cv.contacts} onChange={up(['cv', 'contacts'])} make={() => ({ label: '', value: '', url: '' })} title={(x) => x.label} addLabel="Tambah kontak"
+                  render={(x, set) => <div className="grid gap-4 sm:grid-cols-3"><Field label="Label" value={x.label} onChange={(v) => set('label', v)} /><Field label="Isi" value={x.value} onChange={(v) => set('value', v)} /><Field label="Link (opsional)" value={x.url} onChange={(v) => set('url', v)} /></div>} />
+              </Section>
+              <Section title="Keahlian">
+                <ListEditor items={data.cv.skills} onChange={up(['cv', 'skills'])} make={() => ({ label: '', items: '' })} title={(x) => x.label} addLabel="Tambah kelompok"
+                  render={(x, set) => <><Field label="Kelompok" value={x.label} onChange={(v) => set('label', v)} /><Field label="Isi (pisahkan koma)" multiline rows={2} value={x.items} onChange={(v) => set('items', v)} /></>} />
+              </Section>
+              <Section title="Pendidikan & bahasa">
+                <ListEditor items={data.cv.education} onChange={up(['cv', 'education'])} make={() => ({ degree: '', school: '', note: '' })} title={(x) => x.degree} addLabel="Tambah pendidikan"
+                  render={(x, set) => <><div className="grid gap-4 sm:grid-cols-2"><Field label="Jurusan" value={x.degree} onChange={(v) => set('degree', v)} /><Field label="Kampus · tahun" value={x.school} onChange={(v) => set('school', v)} /></div><Field label="Catatan" multiline rows={2} value={x.note} onChange={(v) => set('note', v)} /></>} />
+                <Field label="Bahasa (satu per baris)" multiline rows={2} value={data.cv.languages.join('\n')} onChange={(v) => up(['cv', 'languages'])(v.split('\n'))} />
+              </Section>
+              <Section title="Proyek lainnya" desc="Daftar domain di kolom kanan.">
+                <ListEditor items={data.cv.otherProjects} onChange={up(['cv', 'otherProjects'])} make={() => ({ group: '', items: '' })} title={(x) => x.group} addLabel="Tambah kelompok"
+                  render={(x, set) => <><Field label="Kelompok" value={x.group} onChange={(v) => set('group', v)} /><Field label="Domain (pisahkan koma)" multiline rows={2} value={x.items} onChange={(v) => set('items', v)} /></>} />
               </Section>
             </>
           )}

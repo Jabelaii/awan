@@ -352,5 +352,155 @@
       "cardCta": "Buka di Roblox ↗",
       "cta": "Main di Roblox ↗"
     }
+  },
+  "cv": {
+    "name": "Triawan Bigwanto",
+    "role": "Shopify & WordPress Developer",
+    "photo": "/assets/img/cv-photo.jpg",
+    "contacts": [
+      {
+        "label": "Telepon / WhatsApp",
+        "value": "+62 852 9484 4878",
+        "url": "https://wa.me/6285294844878"
+      },
+      {
+        "label": "E-mail",
+        "value": "triawanb28@gmail.com",
+        "url": "mailto:triawanb28@gmail.com"
+      },
+      {
+        "label": "Portofolio",
+        "value": "aawan.xyz",
+        "url": "https://aawan.xyz"
+      },
+      {
+        "label": "LinkedIn",
+        "value": "in/triawanbigwanto",
+        "url": "https://www.linkedin.com/in/triawanbigwanto"
+      },
+      {
+        "label": "Lokasi",
+        "value": "Bandung, Indonesia",
+        "url": ""
+      }
+    ],
+    "summary": "Shopify & WordPress Developer dengan ±4 tahun pengalaman membangun dan mengelola 25+ toko online serta website brand, termasuk Teenage Death Star, OSIM, Hijack Sandals, dan SYMA. Utilized. Menguasai tema custom Shopify (Liquid) dan WordPress/WooCommerce (PHP), sekaligus mengelola server WordPress: optimasi PHP-FPM dan MySQL, mitigasi crawler, dan backup. Nilai tambah: kemampuan full stack (Laravel, Node.js) dan 3D web, seperti konfigurator sandal 3D di Hijack Sandals.",
+    "experience": [
+      {
+        "role": "Web Developer",
+        "company": "WAITWHATWEB!",
+        "meta": "Penuh Waktu · Bandung",
+        "period": "Jan 2023 – Sekarang",
+        "bullets": [
+          "Membangun dan mengelola 25+ toko online berbasis WordPress/WooCommerce (Hijack Sandals, SYMA. Utilized, Arei Outdoor Gear, BIGMO) dan Shopify (OSIM, WakaiGo, The SIGIT, Teenage Death Star) untuk brand fashion, outdoor, dan lifestyle.",
+          "Mengubah desain Figma menjadi tema custom WordPress dan Shopify (Liquid) yang responsif, berkoordinasi dengan tim desain dan klien hingga deployment.",
+          "Merancang dan meluncurkan Shuffle, konfigurator sandal 3D di browser untuk Hijack Sandals, berupa plugin WordPress custom (Three.js) agar pelanggan bisa mendesain sandal sendiri.",
+          "Membangun sistem pre-order reseller dengan MOQ dan bulk order (Grimloc), serta app Shopify custom untuk mengatur diskon produk (WakaiGo).",
+          "Menangani pemeliharaan rutin toko klien melalui sistem tiket: pembaruan core, plugin, dan tema, perbaikan bug, serta penambahan fitur.",
+          "Membebaskan ±23 GB storage server WordPress, menurunkan pemakaian disk dari 94% ke 53% lewat pengaturan retensi binary log MySQL dan pembersihan backup lama.",
+          "Menstabilkan server 2 GB RAM berisi 5 webapp dengan menyetel ulang PHP-FPM dan MariaDB serta menambah swap; hasilnya 0 kejadian OOM dalam 24 jam.",
+          "Mendiagnosis lonjakan CPU di server WooCommerce dan memblokir crawler yang menyumbang 71% trafik (950 dari 1.331 request dalam 10 menit), tanpa mengganggu akses pengunjung."
+        ]
+      },
+      {
+        "role": "Creative Developer",
+        "company": "Bytehatch",
+        "meta": "Freelance · Bandung",
+        "period": "Jun 2023 – Sekarang",
+        "bullets": [
+          "Membangun aplikasi dashboard web full stack dengan Laravel dan Node.js, mencakup database, REST API, dan panel admin.",
+          "Membangun website company profile custom tigameru.id dari brief, desain, hingga deployment.",
+          "Membangun 7 titik augmented reality markerless berbasis web (WebAR) untuk acara Microverse di 3 kota (Bandung, Indramayu, Sukabumi), yang berjalan langsung di kamera ponsel lewat browser tanpa instal aplikasi.",
+          "Mengintegrasikan animasi dan elemen interaktif (GSAP, Three.js) untuk memperkuat identitas brand klien."
+        ]
+      },
+      {
+        "role": "Mobile App Intern",
+        "company": "Jabar Digital Service",
+        "meta": "Magang · Bandung",
+        "period": "Mei 2021 – Agu 2021",
+        "bullets": [
+          "Mengembangkan fitur aplikasi mobile dari desain UI hingga implementasi, termasuk integrasi data real-time.",
+          "Menguji dan mengoptimalkan performa aplikasi sebelum rilis."
+        ]
+      }
+    ],
+    "projects": [
+      {
+        "name": "teenagedeathstar.com",
+        "url": "https://teenagedeathstar.com",
+        "tags": "Shopify · Liquid · OS 2.0",
+        "desc": "Toko merch resmi Teenage Death Star: tema Ella, semua section dibuat custom + metafields."
+      },
+      {
+        "name": "hijacksandals.com",
+        "url": "https://hijacksandals.com",
+        "tags": "WooCommerce · Custom Plugin · Three.js",
+        "desc": "Fitur Shuffle (konfigurator sandal 3D di browser), dipakai di hijacksandals.com."
+      },
+      {
+        "name": "symautilized.com",
+        "url": "https://symautilized.com",
+        "tags": "WordPress · WooCommerce",
+        "desc": "Toko online brand tas asal Bandung, SYMA. Utilized."
+      },
+      {
+        "name": "aawan.xyz",
+        "url": "https://aawan.xyz",
+        "tags": "Three.js · GLSL · Unity WebGL · WebXR",
+        "desc": "Portofolio interaktif dengan shader custom, 3 mini game di browser, 3D World yang bisa dijelajahi, dan photobooth."
+      }
+    ],
+    "skills": [
+      {
+        "label": "E-Commerce & CMS",
+        "items": "Shopify, Liquid, Online Store 2.0, Metafields, Shopify CLI, WooCommerce, WordPress, Custom Theme & Plugin, Headless CMS"
+      },
+      {
+        "label": "Bahasa & Frontend",
+        "items": "PHP, JavaScript, TypeScript, HTML, CSS, Tailwind CSS, React, Vue.js, Next.js"
+      },
+      {
+        "label": "Backend & Integrasi",
+        "items": "Laravel, Node.js, REST API, MySQL, PostgreSQL, Payment Gateway, Integrasi Ongkir"
+      },
+      {
+        "label": "Server & Performa",
+        "items": "Ubuntu, RunCloud, Nginx, Apache, PHP-FPM, MySQL/MariaDB Tuning, Redis Object Cache, Log Analysis, Backup & Recovery"
+      },
+      {
+        "label": "Optimasi",
+        "items": "Core Web Vitals, Google PageSpeed, SEO Teknis, Responsive Design, Keamanan Website"
+      },
+      {
+        "label": "3D & Interaktif",
+        "items": "Three.js, WebGL, GLSL, WebAR (markerless), GSAP, Unity 3D (C#), Roblox Studio (Luau)"
+      },
+      {
+        "label": "Tools",
+        "items": "Git, Figma, Adobe Photoshop, VPS, cPanel, Vercel, Trello"
+      }
+    ],
+    "education": [
+      {
+        "degree": "S1 Teknik Informatika",
+        "school": "Institut Teknologi Nasional Bandung · 2024",
+        "note": "Tugas Akhir: Klasifikasi citra degenerasi makula menggunakan Bagging dan Random Forest."
+      }
+    ],
+    "languages": [
+      "Indonesia (Native)",
+      "Inggris (Menengah)"
+    ],
+    "otherProjects": [
+      {
+        "group": "Shopify",
+        "items": "thesigit.com, osim.id, wakaigo.com, brasovindonesia.com"
+      },
+      {
+        "group": "WordPress",
+        "items": "areioutdoorgear.co.id, grimlocstore.id, cartenztactical.com"
+      }
+    ]
   }
 }

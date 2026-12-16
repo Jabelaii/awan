@@ -11,6 +11,9 @@ function Ticker({ items }) {
 
 export default async function Home() {
   const s = await getSite();
+  // PDF diunduh langsung; halaman /cv dibuka di tab baru (bisa dicetak jadi PDF)
+  const cvPdf = /\.pdf(\?|$)/i.test(s.hero.cvUrl || '');
+  const cvAttr = cvPdf ? { download: '' } : { target: '_blank', rel: 'noopener' };
   const [user, domain] = String(s.contact.email).split('@');
   return (
     <>
@@ -33,7 +36,7 @@ export default async function Home() {
           <p className="tagline">{s.hero.tagline}</p>
           <div className="hero-cta">
             <a href="#proyek" className="cta cta-fill">Lihat proyek <span aria-hidden="true">↓</span></a>
-            <a href={s.hero.cvUrl} className="cta" download>Unduh CV <span aria-hidden="true">↓</span></a>
+            <a href={s.hero.cvUrl} className="cta" {...cvAttr}>Unduh CV <span aria-hidden="true">↓</span></a>
           </div>
         </div>
       </section>
@@ -103,7 +106,7 @@ export default async function Home() {
         <div className="contact-links">
           <button type="button" id="copy" className="cta cta-fill">Salin email</button>
           {s.contact.links.map((l, i) => <a key={i} href={l.url} target="_blank" rel="noopener">{l.label}</a>)}
-          <a href={s.hero.cvUrl} download>CV (PDF) ↓</a>
+          <a href={s.hero.cvUrl} {...cvAttr}>{cvPdf ? 'CV (PDF) ↓' : 'CV ↗'}</a>
         </div>
       </section>
 
