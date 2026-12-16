@@ -19,7 +19,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap">
-<link rel="stylesheet" href="/assets/css/booth.css?v=20261216b">
+<link rel="stylesheet" href="/assets/css/booth.css?v=20261216c">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -157,6 +157,7 @@
         </div>
         <div class="acts" id="acts" hidden>
           <a class="btn primary" id="bSave" download="photobooth.jpg" href="#">Download</a>
+          <button class="btn ghost" type="button" id="bPrint" hidden>Versi cetak</button>
           <button class="btn ghost" type="button" id="bGif" hidden>GIF</button>
           <button class="btn ghost" type="button" id="bVid" hidden>Video</button>
           <button class="btn ghost" type="button" id="bShare" hidden>Bagikan</button>
@@ -195,12 +196,24 @@
   </div>
 </div>
 <button class="kfs" type="button" id="kFs" hidden>Layar penuh</button>
+<div class="kres" id="pRes" hidden role="dialog" aria-label="Versi cetak">
+  <div class="kres-in">
+    <canvas id="pCv" class="pcv" aria-label="Pratinjau lembar cetak 4R"></canvas>
+    <div class="kres-side">
+      <p class="kres-k">Versi cetak</p>
+      <h2>Siap dibawa<br>ke tempat cetak</h2>
+      <p class="kres-s" id="pInfo"></p>
+      <div class="pacts"><button class="btn primary kres-done" type="button" id="pDl">Unduh file cetak</button><button class="btn ghost" type="button" id="pClose">Tutup</button></div>
+      <p class="kres-c">Bilang ke tukang cetak: "cetak 4R, jangan di-crop" (4×6 inci / 10×15 cm).</p>
+    </div>
+  </div>
+</div>
 <footer class="foot"><span>© 2026 Triawan Bigwanto · Bandung</span><span><a href="/privasi">Privasi</a> · <a href="/">Halaman utama →</a></span></footer>
 <script src="/assets/js/kirim.js?v=20261215b"></script>
 <script src="/assets/js/vend-gifqr.js?v=20261215"></script>
 <script src="/assets/js/faces.js?v=20261215b"></script>
 <script src="/assets/js/bgseg.js?v=20261215b"></script>
-<script src="/assets/js/booth.js?v=20261216b"></script>
+<script src="/assets/js/booth.js?v=20261216c"></script>
 <script type="module" src="/assets/js/booth3d.js?v=20261212c"></script>
 </body>
 </html>

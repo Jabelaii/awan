@@ -177,3 +177,6 @@ body.kiosk .shoot-txt b{font-size:clamp(20px,3vh,30px)}
 .kres-c{margin:0;color:var(--mute,#9A978F);font-size:clamp(12px,1.7vh,16px)}
 .kfs{position:fixed;right:16px;bottom:16px;z-index:40;background:rgba(255,255,255,.08);color:inherit;border:1px solid rgba(255,255,255,.18);border-radius:99px;padding:10px 16px;font:inherit;font-size:13px;cursor:pointer;opacity:.6}
 @media (orientation:portrait){.kres-in{flex-direction:column;gap:3vh}.kres-in img{max-width:80vw;max-height:52vh}.kres-side{align-items:center;text-align:center;max-width:90vw}#kQr{width:26vh;height:26vh}.kres h2{font-size:5vh}}
+.pcv{max-height:88vh;max-width:46vw;width:auto;height:auto;background:#fff;border-radius:4px;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+.pacts{display:flex;flex-wrap:wrap;gap:10px}
+@media (orientation:portrait){.pcv{max-width:84vw;max-height:56vh}}

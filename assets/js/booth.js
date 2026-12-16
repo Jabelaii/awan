@@ -330,6 +330,32 @@
     }, 1500);
   }
 
+  /* ---------- versi cetak 4R (1200×1800 = 4×6 inci, 300 dpi) ---------- */
+  function printSheet() {
+    const L = LAYOUTS[S.layout], W = 1200, H = 1800, c = $('pCv'); c.width = W; c.height = H;
+    const x = c.getContext('2d'), bg = S.art ? '#FFFFFF' : frameColor(); // frame gambar: sisa kertas putih
+    x.fillStyle = '#FFFFFF'; x.fillRect(0, 0, W, H);
+    if (L.W < 700) {
+      // strip: dua strip 2×6 inci berdampingan, potong di tengah
+      for (let i = 0; i < 2; i++) {
+        const k = Math.min(600 / L.W, 1800 / L.H), w = L.W * k, h = L.H * k, ox = i * 600;
+        x.fillStyle = bg; x.fillRect(ox, 0, 600, 1800);
+        x.drawImage(out, ox + (600 - w) / 2, (1800 - h) / 2, w, h);
+      }
+      x.strokeStyle = 'rgba(160,160,160,.9)'; x.setLineDash([14, 12]); x.lineWidth = 2; x.beginPath(); x.moveTo(600, 0); x.lineTo(600, 1800); x.stroke();
+      $('pInfo').textContent = '2 strip dalam 1 lembar 4R. Potong di garis putus-putus tengah, jadi 2 strip 2×6 inci.';
+    } else {
+      // 1 foto/grid/polaroid: penuh selebar kertas, sisa atas-bawah diisi warna frame
+      const k = Math.min(W / L.W, H / L.H), w = L.W * k, h = L.H * k;
+      x.fillStyle = bg; x.fillRect(0, 0, W, H);
+      x.drawImage(out, (W - w) / 2, (H - h) / 2, w, h);
+      $('pInfo').textContent = '1 foto di lembar 4R, tanpa potongan.';
+    }
+  }
+  $('bPrint').addEventListener('click', () => { printSheet(); $('pRes').hidden = false; });
+  $('pClose').addEventListener('click', () => { $('pRes').hidden = true; });
+  $('pDl').addEventListener('click', () => { $('pCv').toBlob((b) => b && dl(b, 'cetak-4R-' + Date.now() + '.jpg'), 'image/jpeg', 0.95); });
+
   /* ---------- GIF / video boomerang ---------- */
   let animFrames = null, animDirty = true, animTimer = 0, animIdx = 0, view2 = 'strip';
   function frameColor() {
@@ -430,7 +456,7 @@
     $('ovs').hidden = !S.shots.filter(Boolean).length;
     $('stStk').hidden = !S.shots.filter(Boolean).length;
     const multi = need() > 1;
-    $('vTab').hidden = !multi || !done(); $('bGif').hidden = !multi || !done(); $('bVid').hidden = !multi || !done() || !window.MediaRecorder;
+    $('vTab').hidden = !multi || !done(); $('bPrint').hidden = !done() || KIOSK; $('bGif').hidden = !multi || !done(); $('bVid').hidden = !multi || !done() || !window.MediaRecorder;
     if ((!multi || !done()) && view2 === 'gif') setView('strip');
     $('bRetake').disabled = S.busy;
   }
