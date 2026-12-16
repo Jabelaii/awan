@@ -1,5 +1,5 @@
 import { list, put, del } from '@vercel/blob';
-import { timingSafeEqual } from 'node:crypto';
+import { adminFromReq } from '../../lib/auth.js';
 import { Readable } from 'node:stream';
 
 // Frame custom yang di-upload dari galeri admin: frames/custom/<id>.png, .jpg (thumbnail), .json (info)
@@ -7,8 +7,7 @@ const ID = /^(single|strip|grid|strip4|polaroid)_[a-z0-9-]{2,40}$/;
 const HEX = /^#[0-9a-fA-F]{6}$/;
 
 function authed(req) {
-  const key = process.env.EFEK_ADMIN_KEY || '', got = String(req.headers['x-admin-key'] || '');
-  return key.length >= 8 && got.length === key.length && timingSafeEqual(Buffer.from(got), Buffer.from(key));
+  return adminFromReq(req);
 }
 function read(url) { return fetch(url, { headers: { authorization: `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}` } }); }
 

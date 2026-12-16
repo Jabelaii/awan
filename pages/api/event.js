@@ -1,5 +1,6 @@
 import { list, put, del } from '@vercel/blob';
-import { timingSafeEqual, randomBytes } from 'node:crypto';
+import { adminFromReq } from '../../lib/auth.js';
+import { randomBytes } from 'node:crypto';
 
 // Mode event photobooth: events/<slug>.json (private). Baca publik per slug; bikin/ubah/hapus pakai kunci admin.
 const SLUG = /^[a-z0-9](?:[a-z0-9-]{1,22}[a-z0-9])$/;
@@ -7,10 +8,7 @@ const HEX = /^#[0-9a-fA-F]{6}$/;
 const KEY = /^[a-z0-9-]{1,40}$/;
 
 function authed(req) {
-  const key = process.env.EFEK_ADMIN_KEY || '';
-  const got = String(req.headers['x-admin-key'] || '');
-  if (key.length < 8 || got.length !== key.length) return false;
-  return timingSafeEqual(Buffer.from(got), Buffer.from(key));
+  return adminFromReq(req);
 }
 const str = (v, n) => (typeof v === 'string' ? v.slice(0, n) : '');
 function clean(b) {

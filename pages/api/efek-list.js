@@ -1,12 +1,9 @@
 import { list, del, issueSignedToken, presignUrl } from '@vercel/blob';
-import { timingSafeEqual } from 'node:crypto';
+import { adminFromReq } from '../../lib/auth.js';
 import { Readable } from 'node:stream';
 
 function authed(req) {
-  const key = process.env.EFEK_ADMIN_KEY || '';
-  const got = String(req.headers['x-admin-key'] || '');
-  if (key.length < 8 || got.length !== key.length) return false;
-  return timingSafeEqual(Buffer.from(got), Buffer.from(key));
+  return adminFromReq(req);
 }
 
 export default async function handler(req, res) {

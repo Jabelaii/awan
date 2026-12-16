@@ -14,6 +14,7 @@ const SECTIONS = [
   ['cv', 'CV'],
   ['kontak', 'Kontak & SEO'],
   ['riwayat', 'Riwayat'],
+  ['photobooth', 'Photobooth'],
 ];
 
 // ubah nilai di path "a.b.0.c" tanpa mutasi
@@ -183,6 +184,13 @@ export default function Editor({ initial, me, storage }) {
   const [data, setData] = useState(initial);
   const [saved, setSaved] = useState(JSON.stringify(initial));
   const [tab, setTab] = useState('profil');
+  // tab aktif ikut di alamat (#cv, #photobooth, ...) supaya bisa di-refresh / dibagikan
+  useEffect(() => {
+    const read = () => { const h = location.hash.slice(1); if (SECTIONS.some(([k]) => k === h)) setTab(h); };
+    read(); window.addEventListener('hashchange', read);
+    return () => window.removeEventListener('hashchange', read);
+  }, []);
+  useEffect(() => { if (location.hash.slice(1) !== tab) history.replaceState(null, '', '#' + tab); }, [tab]);
   const [state, setState] = useState({ s: 'idle', msg: '' });
   const dirty = useMemo(() => JSON.stringify(data) !== saved, [data, saved]);
   const up = (path) => (v) => setData((d) => setIn(d, path, v));
@@ -217,11 +225,12 @@ export default function Editor({ initial, me, storage }) {
         <a href="/" className="text-lg font-black uppercase tracking-tight">Awan®</a>
         <p className="mb-6 text-xs text-muted-foreground">Dashboard</p>
         <nav className="flex flex-col gap-1">
-          {SECTIONS.map(([k, t]) => (
+          {SECTIONS.filter(([k]) => k !== 'photobooth').map(([k, t]) => (
             <button key={k} onClick={() => setTab(k)} className={cn('rounded-md px-3 py-2 text-left text-sm transition-colors cursor-pointer', tab === k ? 'bg-muted font-semibold text-foreground' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground')}>{t}</button>
           ))}
           <Separator className="my-3" />
-          <a href="/playground/efek-galeri" className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted-foreground hover:bg-muted/60 hover:text-foreground"><Camera className="size-4" />Photobooth</a>
+          <button onClick={() => setTab('photobooth')} className={cn('flex cursor-pointer items-center gap-2 rounded-md px-3 py-2 text-left text-sm transition-colors', tab === 'photobooth' ? 'bg-muted font-semibold text-foreground' : 'text-muted-foreground hover:bg-muted/60 hover:text-foreground')}><Camera className="size-4" />Photobooth</button>
+          <p className="px-3 text-xs text-muted-foreground">Galeri kiriman, event, frame</p>
         </nav>
         <div className="mt-auto flex items-center gap-2 border-t border-border pt-4">
           {me.avatar ? <img src={me.avatar} alt="" className="size-8 rounded-full" /> : <div className="grid size-8 place-items-center rounded-full bg-muted text-xs font-bold">A</div>}
@@ -238,11 +247,12 @@ export default function Editor({ initial, me, storage }) {
           <h1 className="hidden text-sm font-semibold md:block">{SECTIONS.find((s) => s[0] === tab)[1]}</h1>
           <div className="flex-1" />
           {state.s === 'err' ? <Badge tone="warn">{state.msg}</Badge> : state.s === 'ok' ? <Badge tone="success"><Check className="size-3" />{state.msg}</Badge> : dirty ? <Badge tone="accent">Belum disimpan</Badge> : null}
-          <Button asChild="a" href={tab === 'playground' ? '/playground' : tab === 'cv' ? '/cv' : '/'} target="_blank" rel="noopener" variant="outline" size="sm"><ExternalLink />Lihat website</Button>
-          <Button onClick={save} disabled={!dirty || state.s === 'saving' || !storage} size="sm" variant="accent">{state.s === 'saving' ? <Loader2 className="animate-spin" /> : <Save />}Simpan</Button>
+          <Button asChild="a" href={tab === 'playground' ? '/playground' : tab === 'cv' ? '/cv' : tab === 'photobooth' ? '/playground/photobooth' : '/'} target="_blank" rel="noopener" variant="outline" size="sm"><ExternalLink />Lihat website</Button>
+          {tab === 'photobooth' ? null : <Button onClick={save} disabled={!dirty || state.s === 'saving' || !storage} size="sm" variant="accent">{state.s === 'saving' ? <Loader2 className="animate-spin" /> : <Save />}Simpan</Button>}
         </header>
 
-        <main className="mx-auto flex w-full max-w-3xl flex-col gap-5 p-5 pb-24">
+        {tab === 'photobooth' ? <iframe src="/playground/efek-galeri?embed=1" title="Admin photobooth" className="w-full flex-1 border-0" style={{ minHeight: 'calc(100vh - 57px)' }} /> : null}
+        <main className={cn('mx-auto flex w-full max-w-3xl flex-col gap-5 p-5 pb-24', tab === 'photobooth' && 'hidden')}>
           {!storage ? <p className="rounded-md bg-yellow-500/15 px-3 py-2 text-sm text-yellow-400">Penyimpanan belum tersambung di lingkungan ini, jadi perubahan tidak bisa disimpan.</p> : null}
 
           {tab === 'profil' && (

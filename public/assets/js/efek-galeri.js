@@ -59,7 +59,7 @@
     fetch('/api/efek-list'+q,{headers:{'x-admin-key':key}})
     .then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
     .then(function(x){
-      if(!x.ok){msg(x.j.error||'Gagal');if(x.j.error==='Kunci salah'){try{sessionStorage.removeItem('efekKey')}catch(e){}$('tools').hidden=true;$('g').textContent=''}return}
+      if(!x.ok){msg(x.j.error||'Gagal');if(x.j.error==='Kunci salah'){if(key==='session'){msg('Sesi dashboard habis, masuk lagi.');$('f').hidden=false}try{sessionStorage.removeItem('efekKey')}catch(e){}$('tools').hidden=true;$('g').textContent=''}return}
       $('tools').hidden=false;$('k').value='';
       items=items.concat(x.j.blobs);
       cursor=x.j.hasMore?x.j.cursor:null;$('more').hidden=!cursor;
@@ -205,6 +205,9 @@
     fetch('/api/event',{method:'POST',headers:{'x-admin-key':key,'content-type':'application/json'},body:JSON.stringify(body)}).then(function(r){return r.json().then(function(j){return{ok:r.ok,j:j}})})
     .then(function(x){if(!x.ok){$('evMsg').textContent=x.j.error||'Gagal menyimpan';return}$('evForm').hidden=true;loadEvents()}).catch(function(){$('evMsg').textContent='Gagal menyimpan'})};
   function unlocked(){if(key)usage();if(key)fetch('/api/event?list=1',{headers:{'x-admin-key':key}}).then(function(r){return r.ok?r.json():null}).then(function(j){if(j){events=j.events||[];fillEvFilter()}}).catch(function(){})}
-  unlocked();
-  if(key)load(true);
+  // sudah masuk dashboard /admin? pakai sesi itu, tidak perlu kunci
+  var embed=/[?&]embed=1/.test(location.search);if(embed)document.documentElement.classList.add('embed');
+  function viaSession(){key='session';$('f').hidden=true;$('out').hidden=true;unlocked();load(true)}
+  if(key){unlocked();load(true)}
+  else fetch('/api/auth/me',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.admin)viaSession();else if(embed)msg('Sesi dashboard habis. Muat ulang halaman dashboard lalu masuk lagi.')}).catch(function(){});
 })();

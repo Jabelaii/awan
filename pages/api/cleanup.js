@@ -1,5 +1,6 @@
 import { list, del } from '@vercel/blob';
 import { timingSafeEqual } from 'node:crypto';
+import { adminFromReq } from '../../lib/auth.js';
 
 // Hapus otomatis (Vercel Cron, sekali sehari) supaya kuota Blob aman:
 //   efek/ & photobooth/ lebih dari 30 hari, duo/ & share/ lebih dari 14 hari. events/ tidak disentuh.
@@ -10,6 +11,7 @@ function same(a, b) { return a.length === b.length && timingSafeEqual(Buffer.fro
 function allowed(req) {
   const admin = process.env.EFEK_ADMIN_KEY || '', got = String(req.headers['x-admin-key'] || '');
   if (admin.length >= 8 && got && same(got, admin)) return true;
+  if (adminFromReq(req)) return true; // dari dashboard (sesi login)
   const secret = process.env.CRON_SECRET || '';
   if (secret) return same(String(req.headers.authorization || ''), `Bearer ${secret}`);
   // tanpa CRON_SECRET: hanya panggilan Vercel Cron (yang dihapus memang file kedaluwarsa)

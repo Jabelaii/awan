@@ -1,7 +1,6 @@
 import { handleUpload } from '@vercel/blob/client';
 import { list } from '@vercel/blob';
-import { timingSafeEqual } from 'node:crypto';
-import { sessionFromCookieHeader } from '../../lib/auth.js';
+import { keyMatches, sessionFromCookieHeader } from '../../lib/auth.js';
 
 const TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/heic', 'image/heif', 'image/gif', 'video/mp4', 'video/webm', 'video/quicktime'];
 const MAX = 50 * 1024 * 1024;   // 50 MB per file
@@ -33,8 +32,8 @@ export default async function handler(req, res) {
         }
         if (FRAME.test(pathname)) {
           // frame custom: hanya admin (kunci dikirim lewat clientPayload)
-          const key = process.env.EFEK_ADMIN_KEY || '', got = String(clientPayload || '');
-          if (key.length < 8 || got.length !== key.length || !timingSafeEqual(Buffer.from(got), Buffer.from(key))) throw new Error('Kunci salah');
+          // frame custom: kunci admin lewat clientPayload, atau sesi dashboard
+          if (!keyMatches(clientPayload) && !sessionFromCookieHeader(req.headers.cookie)) throw new Error('Kunci salah');
           const png = pathname.endsWith('.png');
           return { allowedContentTypes: [png ? 'image/png' : 'image/jpeg'], maximumSizeInBytes: png ? 8 * 1024 * 1024 : 512 * 1024, addRandomSuffix: false, allowOverwrite: true, validUntil: Date.now() + 10 * 60 * 1000 };
         }
