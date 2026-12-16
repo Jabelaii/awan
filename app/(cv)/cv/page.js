@@ -4,7 +4,14 @@ import PreviewBar from '../../../components/PreviewBar';
 
 export async function generateMetadata() {
   const s = await getSite();
-  return { title: `CV · ${s.cv.name}`, description: `${s.cv.name}, ${s.cv.role}.` };
+  const title = `CV · ${s.cv.name}`, description = `${s.cv.name}, ${s.cv.role}. Pengalaman, proyek, dan keahlian.`;
+  const image = { url: 'https://aawan.xyz/assets/img/og/cv.jpg', width: 1200, height: 630, alt: `CV ${s.cv.name}` };
+  return {
+    title, description,
+    alternates: { canonical: 'https://aawan.xyz/cv' },
+    openGraph: { type: 'profile', url: 'https://aawan.xyz/cv', siteName: s.cv.name, locale: 'id_ID', title, description, images: [image] },
+    twitter: { card: 'summary_large_image', title, description, images: [image.url] },
+  };
 }
 
 const list = (t) => String(t || '').split(',').map((x) => x.trim()).filter(Boolean);

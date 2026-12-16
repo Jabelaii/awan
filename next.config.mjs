@@ -59,7 +59,7 @@ const nextConfig = {
       { source: '/assets/:path*', headers: [...[{"key": "Cache-Control", "value": "public, max-age=604800"}], { key: 'Content-Security-Policy', value: STATIC_CSP }] },
       // galeri photobooth boleh ditanam di dashboard /admin (iframe dari domain sendiri)
       { source: '/playground/efek-galeri', headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }, { key: 'Content-Security-Policy', value: STATIC_CSP.replace("frame-ancestors 'none'", "frame-ancestors 'self'") }] },
-      ...['/playground/efek-galeri', '/playground/foto', '/playground/wall', '/f/:k', '/F/:k', '/w/:slug'].map((source) => ({ source, headers: NOINDEX })),
+      ...['/playground/efek-galeri', '/playground/foto', '/playground/wall', '/f/:k', '/F/:k', '/w/:slug', '/e/:slug'].map((source) => ({ source, headers: NOINDEX })),
     ];
   },
 };

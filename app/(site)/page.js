@@ -1,3 +1,4 @@
+import { headers } from 'next/headers';
 import PreviewBar from '../../components/PreviewBar';
 import { getSiteView as getSite } from '../../lib/site-view';
 
@@ -10,14 +11,41 @@ function Ticker({ items }) {
   return <div className="ticker" aria-hidden="true"><div className="mq">{row('a')}{row('b')}</div></div>;
 }
 
+// Data terstruktur (schema.org) supaya Google mengenali pemilik situs
+function jsonLd(s) {
+  const url = 'https://aawan.xyz/';
+  const name = `${s.hero.firstName} ${s.hero.lastName}`.trim();
+  const sameAs = (s.contact.links || []).map((l) => l.url).filter((u) => /^https:\/\//.test(u) && !/wa\.me/.test(u));
+  const job = (s.experience.items || [])[0];
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      { '@type': 'WebSite', '@id': url + '#website', url, name, inLanguage: 'id-ID', publisher: { '@id': url + '#awan' } },
+      {
+        '@type': 'Person', '@id': url + '#awan', name, alternateName: 'Awan', url,
+        image: 'https://aawan.xyz/assets/media/awan.jpg',
+        jobTitle: 'Shopify & WordPress Developer',
+        email: 'mailto:' + s.contact.email,
+        address: { '@type': 'PostalAddress', addressLocality: 'Bandung', addressRegion: 'Jawa Barat', addressCountry: 'ID' },
+        ...(job ? { worksFor: { '@type': 'Organization', name: job.company } } : {}),
+        alumniOf: { '@type': 'CollegeOrUniversity', name: 'Institut Teknologi Nasional Bandung' },
+        knowsAbout: ['Shopify', 'Liquid', 'WordPress', 'WooCommerce', 'PHP', 'JavaScript', 'Three.js', 'WebAR'],
+        sameAs,
+      },
+    ],
+  };
+}
+
 export default async function Home() {
   const s = await getSite();
+  const nonce = (await headers()).get('x-nonce') || undefined;
   // PDF diunduh langsung; halaman /cv dibuka di tab baru (bisa dicetak jadi PDF)
   const cvPdf = /\.pdf(\?|$)/i.test(s.hero.cvUrl || '');
   const cvAttr = cvPdf ? { download: '' } : { target: '_blank', rel: 'noopener' };
   const [user, domain] = String(s.contact.email).split('@');
   return (
     <>
+      <script type="application/ld+json" nonce={nonce} dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd(s)).replace(/</g, '\\u003c') }} />
       {s.__preview ? <PreviewBar path="/" /> : null}
       <section className="hero" id="top">
         <header className="bar">

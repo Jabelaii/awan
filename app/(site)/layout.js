@@ -11,8 +11,8 @@ export async function generateMetadata() {
     description: s.meta.description,
     authors: [{ name: 'Triawan Bigwanto' }],
     alternates: { canonical: url },
-    openGraph: { type: 'website', url, title: s.meta.title, description: s.meta.ogDescription, images: [{ url: 'https://aawan.xyz/assets/img/og.jpg', width: 1200, height: 630 }] },
-    twitter: { card: 'summary_large_image', images: ['https://aawan.xyz/assets/img/og.jpg'] },
+    openGraph: { type: 'website', url, siteName: 'Triawan Bigwanto', locale: 'id_ID', title: s.meta.title, description: s.meta.ogDescription, images: [{ url: 'https://aawan.xyz/assets/img/og/home.jpg', width: 1200, height: 630, alt: 'Triawan Bigwanto, Shopify & WordPress Developer' }] },
+    twitter: { card: 'summary_large_image', title: s.meta.title, description: s.meta.ogDescription, images: ['https://aawan.xyz/assets/img/og/home.jpg'] },
     icons: { icon: [{ url: '/assets/img/favicon-v2.svg', type: 'image/svg+xml' }, { url: '/assets/img/favicon-32-v2.png', sizes: '32x32', type: 'image/png' }], apple: '/assets/img/apple-touch-icon-v2.png' },
   };
 }
