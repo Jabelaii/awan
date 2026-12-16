@@ -10,6 +10,7 @@ const SECTIONS = [
   ['pengalaman', 'Pengalaman'],
   ['proyek', 'Proyek'],
   ['brand', 'Brand lain'],
+  ['playground', 'Playground'],
   ['kontak', 'Kontak & SEO'],
   ['riwayat', 'Riwayat'],
 ];
@@ -97,6 +98,48 @@ function ListEditor({ items, onChange, make, title, render, addLabel = 'Tambah' 
       <Button type="button" variant="outline" onClick={() => onChange([...items, make()])} className="self-start"><Plus />{addLabel}</Button>
     </div>
   );
+}
+
+const PG_FILTERS = [['game', 'Game'], ['3d', '3D'], ['audio', 'Audio'], ['kamera', 'Kamera']];
+const PG_GAMES = [['stack', 'Numpuk Tiket'], ['bug', 'Tangkap Bug'], ['fish', 'Mancing']];
+const csv = (a) => (a || []).join(', ');
+const uncsv = (t) => String(t || '').split(',').map((x) => x.trim()).filter(Boolean);
+
+function Toggle({ label, checked, onChange }) {
+  return (
+    <label className="inline-flex cursor-pointer select-none items-center gap-2 rounded-md border border-border px-2.5 py-1.5 text-sm has-[:checked]:border-accent has-[:checked]:bg-accent/15">
+      <input type="checkbox" className="accent-[#4D7CFF]" checked={!!checked} onChange={(e) => onChange(e.target.checked)} />{label}
+    </label>
+  );
+}
+
+function PgCard({ x, set }) {
+  const isGame = x.kind === 'game';
+  const tags = x.tags || [];
+  return <>
+    <div className="flex flex-wrap items-center gap-2">
+      <Toggle label="Tampilkan" checked={x.visible !== false} onChange={(v) => set('visible', v)} />
+      <Toggle label="Badge “Baru”" checked={!!x.badge} onChange={(v) => set('badge', v ? 'Baru' : '')} />
+      {isGame ? <Badge>Mini game, main di halaman</Badge> : null}
+    </div>
+    <div className="grid gap-4 sm:grid-cols-2"><Field label="Judul" value={x.title} onChange={(v) => set('title', v)} /><Field label="Label kecil (pisahkan koma)" value={csv(x.labels)} onChange={(v) => set('labels', uncsv(v))} placeholder="Kamera, Shader" /></div>
+    <Field label="Deskripsi" multiline rows={2} value={x.desc} onChange={(v) => set('desc', v)} />
+    <div className="flex flex-col gap-1.5">
+      <Label>Muncul di filter</Label>
+      <div className="flex flex-wrap gap-2">{PG_FILTERS.map(([k, n]) => <Toggle key={k} label={n} checked={tags.includes(k)} onChange={(v) => set('tags', v ? [...tags, k] : tags.filter((t) => t !== k))} />)}</div>
+    </div>
+    {isGame
+      ? <div className="grid gap-4 sm:grid-cols-2">
+          <div className="flex flex-col gap-1.5"><Label>Game</Label>
+            <select className="h-9 rounded-md border border-border bg-background px-2 text-sm" value={x.game} onChange={(e) => set('game', e.target.value)}>{PG_GAMES.map(([k, n]) => <option key={k} value={k}>{n}</option>)}</select>
+          </div>
+          <Field label="Teks tombol" value={x.cta} onChange={(v) => set('cta', v)} />
+        </div>
+      : <>
+          <div className="grid gap-4 sm:grid-cols-2"><Field label="Link" value={x.url} onChange={(v) => set('url', v)} placeholder="/playground/... atau https://..." hint="Link luar otomatis dibuka di tab baru" /><Field label="Teks tombol" value={x.cta} onChange={(v) => set('cta', v)} /></div>
+          <MediaField label="Gambar kartu" kind="image" value={x.image} onChange={(v) => set('image', v)} />
+        </>}
+  </>;
 }
 
 function Section({ title, desc, children }) {
@@ -194,7 +237,7 @@ export default function Editor({ initial, me, storage }) {
           <h1 className="hidden text-sm font-semibold md:block">{SECTIONS.find((s) => s[0] === tab)[1]}</h1>
           <div className="flex-1" />
           {state.s === 'err' ? <Badge tone="warn">{state.msg}</Badge> : state.s === 'ok' ? <Badge tone="success"><Check className="size-3" />{state.msg}</Badge> : dirty ? <Badge tone="accent">Belum disimpan</Badge> : null}
-          <Button asChild="a" href="/" target="_blank" rel="noopener" variant="outline" size="sm"><ExternalLink />Lihat website</Button>
+          <Button asChild="a" href={tab === 'playground' ? '/playground' : '/'} target="_blank" rel="noopener" variant="outline" size="sm"><ExternalLink />Lihat website</Button>
           <Button onClick={save} disabled={!dirty || state.s === 'saving' || !storage} size="sm" variant="accent">{state.s === 'saving' ? <Loader2 className="animate-spin" /> : <Save />}Simpan</Button>
         </header>
 
@@ -278,6 +321,32 @@ export default function Editor({ initial, me, storage }) {
                 {f(['meta', 'title'], 'Judul halaman')}
                 {f(['meta', 'description'], 'Deskripsi (Google)', { multiline: true, rows: 2 })}
                 {f(['meta', 'ogDescription'], 'Deskripsi (pratinjau medsos)', { multiline: true, rows: 2 })}
+              </Section>
+            </>
+          )}
+
+          {tab === 'playground' && (
+            <>
+              <Section title="Halaman Playground" desc="Bagian atas /playground.">
+                {f(['playground', 'lede'], 'Teks pembuka', { multiline: true, rows: 2 })}
+                <div className="grid gap-4 sm:grid-cols-2">{f(['playground', 'title'], 'Judul tab / SEO')}{f(['playground', 'description'], 'Deskripsi (Google)')}</div>
+                <Field label="Pita berjalan (pisahkan koma)" value={csv(data.playground.tape)} onChange={(v) => up(['playground', 'tape'])(uncsv(v))} />
+              </Section>
+              <Section title="Kartu eksperimen" desc="Grid “Semua eksperimen”. Jumlah di judul dan angka filter dihitung otomatis. Game Roblox diatur di bawah, otomatis ikut masuk grid.">
+                <ListEditor items={data.playground.cards} onChange={up(['playground', 'cards'])} make={() => ({ kind: 'link', tags: [], labels: [], title: '', desc: '', cta: 'Buka ↗', url: '', image: '', badge: 'Baru', visible: true })} title={(x) => (x.visible === false ? '(disembunyikan) ' : '') + x.title} addLabel="Tambah kartu" render={(x, set) => <PgCard x={x} set={set} />} />
+              </Section>
+              <Section title="Game Roblox" desc="Tampil di grid (filter Roblox) dan di bagian Game Roblox.">
+                {f(['playground', 'roblox', 'intro'], 'Teks pengantar')}
+                <div className="grid gap-4 sm:grid-cols-2">{f(['playground', 'roblox', 'cardCta'], 'Teks tombol di grid')}{f(['playground', 'roblox', 'cta'], 'Teks tombol di bagian Roblox')}</div>
+                <ListEditor items={data.playground.roblox.items} onChange={up(['playground', 'roblox', 'items'])} make={() => ({ title: '', status: 'Beta', desc: '', image: '', alt: '', url: 'https://www.roblox.com/games/', visible: true })} title={(x) => (x.visible === false ? '(disembunyikan) ' : '') + x.title} addLabel="Tambah game"
+                  render={(x, set) => <>
+                    <div className="flex flex-wrap gap-2"><Toggle label="Tampilkan" checked={x.visible !== false} onChange={(v) => set('visible', v)} /></div>
+                    <div className="grid gap-4 sm:grid-cols-2"><Field label="Judul" value={x.title} onChange={(v) => set('title', v)} /><Field label="Status" value={x.status} onChange={(v) => set('status', v)} placeholder="Beta / Horor co-op" /></div>
+                    <Field label="Deskripsi" multiline rows={3} value={x.desc} onChange={(v) => set('desc', v)} />
+                    <Field label="Link Roblox" value={x.url} onChange={(v) => set('url', v)} />
+                    <MediaField label="Thumbnail" kind="image" value={x.image} onChange={(v) => set('image', v)} />
+                    <Field label="Teks alternatif thumbnail" value={x.alt} onChange={(v) => set('alt', v)} />
+                  </>} />
               </Section>
             </>
           )}

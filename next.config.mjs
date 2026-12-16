@@ -41,7 +41,6 @@ const nextConfig = {
   async rewrites() {
     return {
       afterFiles: [
-        { source: '/playground', destination: '/playground.html' },
         { source: '/privasi', destination: '/privasi.html' },
         { source: '/playground/ar', destination: '/playground/ar/index.html' },
         { source: '/playground/ar/:p', destination: '/playground/ar/:p.html' },

@@ -172,5 +172,185 @@
   },
   "footer": {
     "coords": "6.9175° S, 107.6191° E — Dibikin di Bandung"
+  },
+  "playground": {
+    "title": "Playground · Triawan Bigwanto",
+    "description": "Playground Awan: proyek pribadi di luar jam kerja. Mini game, game Roblox, 3D World, Marimba Pond, dan photobooth.",
+    "lede": "Proyek pribadi di luar jam kerja. Semuanya jalan langsung di browser, jadi silakan dimainkan.",
+    "tape": [
+      "Three.js",
+      "GLSL Shader",
+      "WebXR",
+      "Unity",
+      "C#",
+      "Roblox Studio",
+      "Luau"
+    ],
+    "cards": [
+      {
+        "kind": "game",
+        "tags": [
+          "game"
+        ],
+        "labels": [
+          "Game",
+          "Three.js"
+        ],
+        "title": "Numpuk Tiket",
+        "desc": "Tiket datang terus. Tumpuk serapi mungkin sebelum ambruk.",
+        "cta": "Main di sini ↗",
+        "badge": "",
+        "visible": true,
+        "game": "stack"
+      },
+      {
+        "kind": "game",
+        "tags": [
+          "game"
+        ],
+        "labels": [
+          "Game",
+          "Canvas 2D"
+        ],
+        "title": "Tangkap Bug",
+        "desc": "Tangkap bug sebelum lolos ke production. Yang hijau itu fitur, jangan ditangkap.",
+        "cta": "Main di sini ↗",
+        "badge": "",
+        "visible": true,
+        "game": "bug"
+      },
+      {
+        "kind": "game",
+        "tags": [
+          "game"
+        ],
+        "labels": [
+          "Game",
+          "Canvas 2D"
+        ],
+        "title": "Mancing",
+        "desc": "Lima kali lempar. Bisa dapat arwana, bisa juga dapat sandal.",
+        "cta": "Main di sini ↗",
+        "badge": "",
+        "visible": true,
+        "game": "fish"
+      },
+      {
+        "kind": "link",
+        "tags": [
+          "audio",
+          "kamera"
+        ],
+        "labels": [
+          "Audio",
+          "Kamera"
+        ],
+        "title": "Marimba Pond",
+        "desc": "Kolam malam yang berbunyi marimba. Bisa dimainkan pakai gesture tangan.",
+        "cta": "Buka ↗",
+        "badge": "Baru",
+        "visible": true,
+        "url": "/playground/marimba",
+        "image": "/assets/media/pg/marimba.jpg"
+      },
+      {
+        "kind": "link",
+        "tags": [
+          "3d",
+          "kamera"
+        ],
+        "labels": [
+          "WebAR",
+          "Kamera"
+        ],
+        "title": "WebAR Microverse",
+        "desc": "Tujuh model 3D AR dari event Microverse. Buka kamera HP, taruh modelnya, rekam.",
+        "cta": "Buka ↗",
+        "badge": "Baru",
+        "visible": true,
+        "url": "/playground/ar",
+        "image": "/assets/media/ar/microverse.jpg"
+      },
+      {
+        "kind": "link",
+        "tags": [
+          "kamera"
+        ],
+        "labels": [
+          "Video",
+          "Shader"
+        ],
+        "title": "Jendela Efek",
+        "desc": "Upload foto atau video, lalu jadikan kartun, datamosh, blob tracking, dither, halftone, risograph, dan lainnya. Rekam dan unduh hasilnya.",
+        "cta": "Buka ↗",
+        "badge": "Baru",
+        "visible": true,
+        "url": "/playground/efek",
+        "image": "/assets/media/pg/efek.jpg"
+      },
+      {
+        "kind": "link",
+        "tags": [
+          "kamera"
+        ],
+        "labels": [
+          "Kamera"
+        ],
+        "title": "Photobooth",
+        "desc": "Foto strip 3 pose atau grid 4 dengan hitung mundur, pilih filter dan frame, lalu unduh.",
+        "cta": "Buka ↗",
+        "badge": "",
+        "visible": true,
+        "url": "/playground/photobooth",
+        "image": "/assets/media/pg/booth-v2.jpg"
+      },
+      {
+        "kind": "link",
+        "tags": [
+          "3d"
+        ],
+        "labels": [
+          "3D"
+        ],
+        "title": "3D World",
+        "desc": "Pulau 3D kecil untuk jalan-jalan.",
+        "cta": "Buka ↗",
+        "badge": "",
+        "visible": true,
+        "url": "/playground/dunia",
+        "image": "/assets/media/pg/world.jpg"
+      }
+    ],
+    "roblox": {
+      "intro": "Dibuat di Roblox Studio pakai Luau, rilis lewat Bytehatch Studio",
+      "items": [
+        {
+          "title": "Mount Argasari",
+          "status": "Beta",
+          "desc": "Naik gunung fiktif setinggi 3.676 mdpl bareng teman: basecamp, lima pos, cuaca dan siang-malam, kemah, sampai summit attack mengejar sunrise.",
+          "image": "/assets/media/roblox/argasari.jpg",
+          "alt": "Thumbnail game Mount Argasari",
+          "url": "https://www.roblox.com/games/114305703286002/Mount-Argasari"
+        },
+        {
+          "title": "The Night Clerk",
+          "status": "Horor co-op",
+          "desc": "Jaga shift malam dari jam 10 sampai 5 pagi di lima tempat, dari minimarket sampai kantor pusat. Tiap malam punya monster, aturan, dan ending rahasia sendiri.",
+          "image": "/assets/media/roblox/night-clerk.jpg",
+          "alt": "Thumbnail game The Night Clerk",
+          "url": "https://www.roblox.com/games/109429688409221/The-Night-Clerk"
+        },
+        {
+          "title": "Juragan Sawit",
+          "status": "Beta · simulasi",
+          "desc": "Simulasi kebun yang lucu: tanam, panen, setor ke pabrik, mancing, pelihara kucing, dan jaga hutan bareng warga Desa Sukamaju.",
+          "image": "/assets/media/roblox/juragan-sawit.jpg",
+          "alt": "Thumbnail game Juragan Sawit",
+          "url": "https://www.roblox.com/games/137645841890807/Juragan-Sawit"
+        }
+      ],
+      "cardCta": "Buka di Roblox ↗",
+      "cta": "Main di Roblox ↗"
+    }
   }
 }
